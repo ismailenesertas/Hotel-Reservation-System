@@ -1,0 +1,6 @@
+# Geliştirme ve test bağımlılıkları (uygulamayı çalıştırmak için gerekmez)
+# Kurulum: .venv\Scripts\python -m pip install -r requirements-dev.txt
+-r requirements.txt
+
+# pytest 9.x, Python 3.10.0 üzerinde başlangıçta INTERNALERROR veriyor; 8.4 serisi kullanılıyor
+pytest==8.4.2
