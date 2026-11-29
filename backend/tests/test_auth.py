@@ -37,6 +37,30 @@ def test_kayit_basarili_token_ve_kayitlar(client, cur):
     assert "sifre_hash" not in r.get_data(as_text=True)
 
 
+def test_tc_ile_kayit_yanitta_maskeli_veritabaninda_tam(client, cur):
+    r = _kayit(client, tc_pasaport_no="123 456 789 50")
+    assert r.status_code == 201
+    assert r.get_json()["misafir"]["tc_pasaport_no"] == "123******50"
+    assert "12345678950" not in r.get_data(as_text=True)
+
+    token = r.get_json()["access_token"]
+    ben = client.get("/api/auth/ben", headers={"Authorization": f"Bearer {token}"})
+    assert ben.get_json()["misafir"]["tc_pasaport_no"] == "123******50"
+
+    cur.execute("SELECT tc_pasaport_no FROM Misafir WHERE eposta = 'pytest.ayse@example.com'")
+    assert cur.fetchone()["tc_pasaport_no"] == "12345678950"      # veritabanında tam hali
+
+
+@pytest.mark.parametrize("no,beklenen", [
+    ("12345678901", "Geçersiz TC kimlik numarası"),
+    ("AB-123", "Geçersiz pasaport numarası"),
+])
+def test_gecersiz_kimlik_no_ile_kayit_400(client, no, beklenen):
+    r = _kayit(client, tc_pasaport_no=no)
+    assert r.status_code == 400
+    assert r.get_json()["hata"]["mesaj"].startswith(beklenen)
+
+
 def test_kayit_sonrasi_token_ile_ben(client):
     token = _kayit(client).get_json()["access_token"]
     r = client.get("/api/auth/ben", headers={"Authorization": f"Bearer {token}"})

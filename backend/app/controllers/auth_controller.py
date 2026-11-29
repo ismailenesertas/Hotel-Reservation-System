@@ -33,7 +33,7 @@ def kayit():
         sifre=d.sifre(veri),
         ad=d.metin(veri, "ad", 50),
         soyad=d.metin(veri, "soyad", 50),
-        tc_pasaport_no=d.metin(veri, "tc_pasaport_no", 30),
+        tc_pasaport_no=d.kimlik_no(veri),
         telefon=d.metin(veri, "telefon", 20),
         eposta=d.eposta(veri),
         dogum_tarihi=d.tarih(veri, "dogum_tarihi", gelecek_olabilir=False),

@@ -61,6 +61,38 @@ def kullanici_adi(veri, alan="kullanici_adi"):
     return deger
 
 
+def tc_gecerli_mi(no):
+    """
+    TC kimlik numarası algoritması (veritabanındaki fn_kimlik_no_gecerli ile aynı kural):
+    11 hane, ilk hane 0 değil; 10. hane = ((tek sıradakiler x 7) - çift sıradakiler) mod 10;
+    11. hane = ilk 10 hanenin toplamı mod 10.
+    """
+    if len(no) != 11 or not no.isdigit() or no[0] == "0":
+        return False
+    h = [int(c) for c in no]
+    tek = h[0] + h[2] + h[4] + h[6] + h[8]
+    cift = h[1] + h[3] + h[5] + h[7]
+    return (tek * 7 - cift) % 10 == h[9] and (tek + cift + h[9]) % 10 == h[10]
+
+
+def kimlik_no(veri, alan="tc_pasaport_no"):
+    """
+    TC kimlik veya pasaport numarası. Boşluklar atılır, harfler büyütülür.
+    Yalnızca rakamsa TC algoritması, değilse pasaport biçimi (6-20 büyük harf/rakam) denetlenir.
+    Aynı kural veritabanında CHECK kısıtı olarak da vardır (migration 018).
+    """
+    deger = veri.get(alan)
+    if not isinstance(deger, str):
+        raise _hata(f"'{alan}' metin olmalı")
+    deger = re.sub(r"\s+", "", deger).upper()
+    if deger.isdigit():
+        if not tc_gecerli_mi(deger):
+            raise _hata("Geçersiz TC kimlik numarası (11 hane, kontrol haneleri tutmalı)")
+    elif not re.fullmatch(r"[A-Z0-9]{6,20}", deger):
+        raise _hata("Geçersiz pasaport numarası (6-20 karakter, yalnızca harf ve rakam)")
+    return deger
+
+
 def sifre(veri, alan="sifre"):
     deger = veri.get(alan)
     if not isinstance(deger, str) or not 8 <= len(deger) <= 128:

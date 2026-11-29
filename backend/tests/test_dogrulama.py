@@ -85,6 +85,30 @@ def test_istege_bagli_metin():
     assert d.istege_bagli_metin({"a": " x "}, "a", 10) == "x"
 
 
+@pytest.mark.parametrize("no", ["10000000146", "12345678950", " 123 456 789 50 "])
+def test_gecerli_tc(no):
+    assert d.kimlik_no({"k": no}, "k") == no.replace(" ", "")
+
+
+@pytest.mark.parametrize("no", ["12345678940", "12345678951", "01234567890", "1234567895", "123456789501"])
+def test_gecersiz_tc(no):
+    assert "TC kimlik" in _hata_mesaji(d.kimlik_no, {"k": no}, "k")
+
+
+def test_pasaport_normalize_ve_bicim():
+    assert d.kimlik_no({"k": "u 1234 5678"}, "k") == "U12345678"     # boşluk atılır, büyük harf
+    for kotu in ["AB-12345", "AB123", "Ü1234567"]:
+        assert "pasaport" in _hata_mesaji(d.kimlik_no, {"k": kotu}, "k")
+
+
+def test_kimlik_maskeleme():
+    from app.utils.maskeleme import kimlik_no_maskele
+    assert kimlik_no_maskele("12345678950") == "123******50"
+    assert kimlik_no_maskele("U12345678") == "U1*****78"
+    assert kimlik_no_maskele("ABC123") == "AB**23"
+    assert kimlik_no_maskele("") == ""
+
+
 def test_json_govdesi_nesne_olmali(app):
     with app.test_request_context("/", method="POST", data="[1, 2]", content_type="application/json"):
         assert "JSON nesnesi" in _hata_mesaji(d.json_govdesi)

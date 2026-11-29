@@ -594,7 +594,10 @@ components:
         sifre: {type: string, format: password, minLength: 8}
         ad: {type: string, example: Ayşe}
         soyad: {type: string, example: Yılmaz}
-        tc_pasaport_no: {type: string, example: "12345678901"}
+        tc_pasaport_no:
+          type: string
+          example: "12345678950"
+          description: "TC kimlik no (11 hane, algoritma kontrolü) veya pasaport no (6-20 büyük harf/rakam). Yanıtlarda maskelenir: 123******50"
         telefon: {type: string, example: "05321112233"}
         eposta: {type: string, format: email, example: ayse@example.com}
         dogum_tarihi: {type: string, format: date, example: "1995-04-12"}
