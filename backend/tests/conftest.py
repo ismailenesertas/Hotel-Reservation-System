@@ -77,6 +77,38 @@ def token_baslik(app):
 
 
 @pytest.fixture
+def otel(cur, token_baslik):
+    """
+    API testleri için küçük bir otel (yalnızca bu testin transaction'ında):
+      oda tipleri : standart (2 kişi, 1000), suit (4 kişi, 3000; Haziran 2031 sezonu 5000)
+      odalar      : PY-101, PY-102 (standart), PY-201 (suit)
+      misafirler  : ayse, mehmet (+ token başlıkları)
+      personel    : resepsiyon (+ token başlığı), yönetici token başlığı
+    """
+    from types import SimpleNamespace
+
+    cur.execute("""INSERT INTO OdaTipi (id, tip_adi, kapasite, temel_fiyat) VALUES
+                   (99101, 'py_standart', 2, 1000), (99102, 'py_suit', 4, 3000)""")
+    cur.execute("""INSERT INTO SezonFiyati (oda_tipi_id, baslangic_tarihi, bitis_tarihi, gecelik_fiyat)
+                   VALUES (99102, '2031-06-01', '2031-06-30', 5000)""")
+    cur.execute("""INSERT INTO Oda (id, oda_no, kat, oda_tipi_id) VALUES
+                   (99101, 'PY-101', 1, 99101), (99102, 'PY-102', 1, 99101), (99103, 'PY-201', 2, 99102)""")
+    cur.execute("""INSERT INTO Misafir (id, ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi) VALUES
+                   (99101, 'Ayşe', 'Py', 'PYM99101', '0532', 'ayse.py@example.com', '1990-01-01'),
+                   (99102, 'Mehmet', 'Py', 'PYM99102', '0533', 'mehmet.py@example.com', '1985-01-01')""")
+    cur.execute("INSERT INTO Personel (id, ad, soyad, gorev) VALUES (99101, 'Selin', 'Py', 'resepsiyon')")
+
+    return SimpleNamespace(
+        standart=99101, suit=99102, oda101=99101, oda102=99102, oda201=99103,
+        ayse=99101, mehmet=99102, resepsiyon_personel=99101,
+        ayse_baslik=token_baslik("misafir", kullanici_id=99101, misafir_id=99101),
+        mehmet_baslik=token_baslik("misafir", kullanici_id=99102, misafir_id=99102),
+        resepsiyon_baslik=token_baslik("resepsiyon", kullanici_id=99103, personel_id=99101),
+        yonetici_baslik=token_baslik("yonetici", kullanici_id=99104),
+    )
+
+
+@pytest.fixture
 def cur(db):
     """Testin kendisinin veri hazırlamak / kontrol etmek için kullandığı cursor."""
     from psycopg2.extras import RealDictCursor

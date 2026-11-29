@@ -50,6 +50,7 @@ KISIT_MESAJLARI = {
     "odatipi_tip_adi_key": "Bu oda tipi adı zaten var",
     "ekhizmet_hizmet_adi_key": "Bu ek hizmet adı zaten var",
     "konaklama_rezervasyon_id_key": "Bu rezervasyon için check-in zaten yapılmış",
+    "rezervasyon_oda_id_fkey": "Böyle bir oda yok",
 }
 
 
@@ -57,7 +58,7 @@ def _pg_mesaji(e):
     """İstemciye gösterilecek mesaj. Kendi RAISE mesajlarımız aynen, kısıt hataları özetlenerek."""
     diag = e.diag
     kod = e.pgcode
-    if diag.constraint_name in KISIT_MESAJLARI and kod in ("23505", "23514"):
+    if diag.constraint_name in KISIT_MESAJLARI and kod in ("23505", "23514", "23503"):
         return KISIT_MESAJLARI[diag.constraint_name]
     if kod == "23505":
         return f"Bu kayıt zaten var ({diag.constraint_name})"
