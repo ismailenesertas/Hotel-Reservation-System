@@ -8,6 +8,8 @@ uygun HTTP durum koduyla döndürür. SQL içermez.
 
 def blueprintleri_kaydet(app):
     """Tüm controller blueprint'lerini uygulamaya kaydeder."""
+    from app.controllers.auth_controller import auth_bp
     from app.controllers.saglik_controller import saglik_bp
 
     app.register_blueprint(saglik_bp)
+    app.register_blueprint(auth_bp)
