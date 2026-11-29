@@ -8,6 +8,7 @@ kısıtları yine son savunma hattı olarak çalışmaya devam eder.
 """
 import re
 from datetime import date
+from decimal import Decimal, InvalidOperation
 
 from flask import request
 
@@ -76,6 +77,44 @@ def tarih(veri, alan, gelecek_olabilir=True):
     if not gelecek_olabilir and sonuc > date.today():
         raise _hata(f"'{alan}' gelecekte olamaz")
     return sonuc
+
+
+def ondalik(veri, alan, en_az=None, en_fazla=None):
+    """Para gibi ondalık değerler: Decimal döndürür (float yuvarlama hatası olmasın), 2 basamak."""
+    deger = veri.get(alan)
+    if isinstance(deger, bool) or not isinstance(deger, (int, float, str)):
+        raise _hata(f"'{alan}' sayı olmalı")
+    try:
+        sonuc = Decimal(str(deger)).quantize(Decimal("0.01"))
+    except InvalidOperation:
+        raise _hata(f"'{alan}' sayı olmalı") from None
+    if not sonuc.is_finite():
+        raise _hata(f"'{alan}' sayı olmalı")
+    if (en_az is not None and sonuc < en_az) or (en_fazla is not None and sonuc > en_fazla):
+        raise _hata(f"'{alan}' {en_az if en_az is not None else '-∞'} ile {en_fazla if en_fazla is not None else '∞'} arasında olmalı")
+    return sonuc
+
+
+def mantiksal(veri, alan):
+    deger = veri.get(alan)
+    if not isinstance(deger, bool):
+        raise _hata(f"'{alan}' true veya false olmalı")
+    return deger
+
+
+def secenek(veri, alan, gecerli):
+    deger = veri.get(alan)
+    if deger not in gecerli:
+        raise _hata(f"'{alan}' şunlardan biri olmalı: {', '.join(gecerli)}")
+    return deger
+
+
+def istege_bagli_metin(veri, alan, en_fazla):
+    """Boş bırakılabilen metin: yoksa / boşsa None."""
+    deger = veri.get(alan)
+    if deger is None or (isinstance(deger, str) and deger.strip() == ""):
+        return None
+    return metin(veri, alan, en_fazla)
 
 
 def tamsayi(veri, alan, en_az=None, en_fazla=None, zorunlu=True):

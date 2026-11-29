@@ -62,6 +62,29 @@ def test_tamsayi():
     assert "tam sayı" in _hata_mesaji(d.tamsayi, {"n": True}, "n")   # bool da int sayılmasın
 
 
+def test_ondalik():
+    from decimal import Decimal
+    assert d.ondalik({"f": "1500.5"}, "f", en_az=0) == Decimal("1500.50")
+    assert d.ondalik({"f": 1500}, "f") == Decimal("1500.00")
+    assert d.ondalik({"f": 0.1}, "f") == Decimal("0.10")        # float'tan metne çevrilip okunur
+    assert "arasında" in _hata_mesaji(d.ondalik, {"f": -1}, "f", en_az=0)
+    for kotu in ["abc", True, None, "NaN", "Infinity"]:
+        assert "sayı olmalı" in _hata_mesaji(d.ondalik, {"f": kotu}, "f")
+
+
+def test_mantiksal_ve_secenek():
+    assert d.mantiksal({"a": False}, "a") is False
+    assert "true veya false" in _hata_mesaji(d.mantiksal, {"a": "false"}, "a")
+    assert d.secenek({"g": "yonetici"}, "g", ("resepsiyon", "yonetici")) == "yonetici"
+    assert "şunlardan biri" in _hata_mesaji(d.secenek, {"g": "asci"}, "g", ("resepsiyon",))
+
+
+def test_istege_bagli_metin():
+    assert d.istege_bagli_metin({}, "a", 10) is None
+    assert d.istege_bagli_metin({"a": "  "}, "a", 10) is None
+    assert d.istege_bagli_metin({"a": " x "}, "a", 10) == "x"
+
+
 def test_json_govdesi_nesne_olmali(app):
     with app.test_request_context("/", method="POST", data="[1, 2]", content_type="application/json"):
         assert "JSON nesnesi" in _hata_mesaji(d.json_govdesi)
