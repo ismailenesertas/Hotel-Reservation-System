@@ -14,7 +14,8 @@
         el('div', { class: 'card-body' },
           el('div', { class: 'd-flex justify-content-between align-items-start mb-1' },
             el('h2', { class: 'h5 mb-0' }, `Oda ${o.oda_no}`), Otel.rozet(o.durum)),
-          el('p', { class: 'small text-muted text-capitalize mb-2' }, `${o.oda_tipi} · ${o.kat}. kat · ${o.kapasite} kişi`),
+          el('p', { class: 'small text-muted mb-2' },
+            el('span', { class: 'text-capitalize' }, o.oda_tipi), ` · ${o.kat}. kat · ${o.kapasite} kişi`),
           o.mevcut_misafir
             ? el('p', { class: 'small mb-1' }, el('strong', {}, o.mevcut_misafir),
               el('br', {}), `Planlanan çıkış: ${Otel.tarih(o.planlanan_cikis)}`)
