@@ -13,9 +13,11 @@ def blueprintleri_kaydet(app):
     from app.controllers.oda_controller import oda_bp
     from app.controllers.resepsiyon_controller import resepsiyon_bp
     from app.controllers.saglik_controller import saglik_bp
+    from app.controllers.yonetici_controller import yonetici_bp
 
     app.register_blueprint(saglik_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(oda_bp)          # herkese açık: oda arama
     app.register_blueprint(misafir_bp)      # rol: misafir
     app.register_blueprint(resepsiyon_bp)   # rol: resepsiyon, yonetici
+    app.register_blueprint(yonetici_bp)     # rol: yonetici
