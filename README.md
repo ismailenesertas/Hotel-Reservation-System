@@ -100,6 +100,22 @@ cd backend
 ..\.venv\Scripts\python -m pytest
 ```
 
+### 5. Kimlik doğrulama ve örnek hesaplar
+Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekler. Token, giriş veya kayıt yanıtındaki `access_token` alanıdır.
+
+| Yöntem | Adres | Erişim | Açıklama |
+|---|---|---|---|
+| POST | `/api/auth/kayit` | Herkes | Misafir kaydı (misafir + kullanıcı tek transaction'da) → 201 + token |
+| POST | `/api/auth/giris` | Herkes | `{"kullanici_adi", "sifre"}` → 200 + token |
+| GET | `/api/auth/ben` | Giriş yapmış | Token sahibinin hesap bilgisi |
+
+Örnek hesaplar (örnek veri yüklendikten sonra; parolayı siz belirlersiniz, repoya yazılmaz):
+```powershell
+cd backend
+..\.venv\Scripts\python -m scripts.ornek_kullanicilar
+```
+Oluşan hesaplar: `yonetici`, `resepsiyon1`, `resepsiyon2`, `misafir01` … `misafir05`.
+
 ## 📚 Dokümantasyon
 
 - [ER diyagramı, ilişkiler ve 3NF açıklaması](docs/er_diyagrami.md)
