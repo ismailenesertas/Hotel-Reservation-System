@@ -23,5 +23,6 @@
 \ir 014_sp_bos_odalar_test.sql
 \ir 015_sp_aylik_rapor_test.sql
 \ir 016_sp_checkout_test.sql
+\ir 017_indeksler_test.sql
 
 \echo '=== TÜM VERİTABANI TESTLERİ GEÇTİ ==='
