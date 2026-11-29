@@ -7,6 +7,18 @@ def oda_tipleri(cur):
     return [OdaTipi.satirdan(s) for s in cur.fetchall()]
 
 
+def oda_durumlari(cur):
+    """Şartname View 2: vw_oda_durumu (güncel durum + son temizlik + odadaki misafir)."""
+    cur.execute("SELECT * FROM vw_oda_durumu ORDER BY oda_no")
+    return cur.fetchall()
+
+
+def kilitle(cur, oda_id):
+    """Odayı FOR UPDATE ile kilitleyip id, oda_no ve durumunu döndürür."""
+    cur.execute("SELECT id, oda_no, durum FROM Oda WHERE id = %s FOR UPDATE", (oda_id,))
+    return cur.fetchone()
+
+
 def bos_odalar(cur, giris, cikis, oda_tipi_id=None, kisi_sayisi=None):
     """
     Şartname SP 1: sp_bos_odalar PROCEDURE'ünü çağırır.

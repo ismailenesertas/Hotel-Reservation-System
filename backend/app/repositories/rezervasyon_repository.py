@@ -46,6 +46,37 @@ def tahmini_tutar(cur, rezervasyon_id):
     return cur.fetchone()["tutar"]
 
 
+def bugunun_hareketleri(cur, hareket=None):
+    """Şartname View 1: vw_bugun_giris_cikis (bugün giriş / çıkış yapacak misafirler)."""
+    cur.execute(
+        """SELECT * FROM vw_bugun_giris_cikis
+            WHERE %(hareket)s::text IS NULL OR hareket = %(hareket)s
+            ORDER BY hareket, oda_no""",
+        {"hareket": hareket},
+    )
+    return cur.fetchall()
+
+
+def yaklasan_rezervasyonlar(cur, durum=None):
+    """Çıkış tarihi bugün veya sonrası olan rezervasyonlar (resepsiyon listesi)."""
+    cur.execute(
+        """SELECT r.id, r.giris_tarihi, r.cikis_tarihi, r.kisi_sayisi, r.durum,
+                  m.id AS misafir_id, m.ad || ' ' || m.soyad AS misafir_adi, m.telefon,
+                  o.oda_no, ot.tip_adi AS oda_tipi, (k.id IS NOT NULL) AS check_in_yapildi
+             FROM Rezervasyon r
+             JOIN Misafir m  ON m.id = r.misafir_id
+             JOIN Oda o      ON o.id = r.oda_id
+             JOIN OdaTipi ot ON ot.id = o.oda_tipi_id
+             LEFT JOIN Konaklama k ON k.rezervasyon_id = r.id
+            WHERE r.cikis_tarihi >= CURRENT_DATE
+              AND (%(durum)s::text IS NULL OR r.durum = %(durum)s)
+            ORDER BY r.giris_tarihi, o.oda_no
+            LIMIT 500""",
+        {"durum": durum},
+    )
+    return cur.fetchall()
+
+
 def misafir_rezervasyonlari(cur, misafir_id):
     """Misafirin bütün rezervasyonları; oda bilgisi, tahmini tutar ve check-in durumu ile."""
     cur.execute(
