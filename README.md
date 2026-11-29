@@ -128,6 +128,13 @@ Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekle
 | POST | `/api/resepsiyon/konaklamalar/<id>/hizmetler` | resepsiyon, yonetici | Hesaba ek hizmet yazma |
 | GET | `/api/resepsiyon/konaklamalar/<id>/tutar` | resepsiyon, yonetici | `sp_konaklama_tutari` + hizmet kalemleri |
 | POST | `/api/resepsiyon/konaklamalar/<id>/check-out` | resepsiyon, yonetici | `sp_checkout` — tek transaction; hata olursa **ROLLBACK** |
+| GET, POST | `/api/yonetici/<kaynak>` | yonetici | Liste / ekle |
+| GET, PUT, DELETE | `/api/yonetici/<kaynak>/<id>` | yonetici | Getir / güncelle / sil |
+| GET | `/api/yonetici/raporlar/aylik?yil=&ay=` | yonetici | `sp_aylik_rapor` (PROCEDURE) |
+| GET | `/api/yonetici/raporlar/yillik?yil=` | yonetici | 12 ay için `sp_aylik_rapor` (grafik serisi) |
+
+`<kaynak>`: `oda-tipleri`, `odalar`, `sezon-fiyatlari` (çakışan dönem → trigger 004, **409**), `ek-hizmetler`, `personel`.
+Başka kayıtlarca kullanılan bir kayıt silinmek istenirse **409** ve nedenini anlatan bir mesaj döner (ör. personel için "pasif yapın").
 
 Hatalar her zaman `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
 
