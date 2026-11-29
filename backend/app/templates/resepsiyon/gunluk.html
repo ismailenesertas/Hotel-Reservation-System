@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div data-icerik>
+  <p class="text-muted">
+    Bugünkü hareketler <code>vw_bugun_giris_cikis</code> görünümünden gelir. Check-in yapılınca oda durumu
+    veritabanı tetikleyicisiyle <strong>dolu</strong> olur.
+    <button class="btn btn-sm btn-outline-secondary ms-2" id="yenile" type="button">Yenile</button>
+  </p>
+
+  <div class="card kart-golge mb-4">
+    <div class="card-header fw-semibold">Bugün giriş yapacaklar</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr><th>Misafir</th><th>Telefon</th><th>Oda</th><th>Tarihler</th><th class="text-center">Kişi</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody id="girisler"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card kart-golge mb-4">
+    <div class="card-header fw-semibold">Bugün çıkış yapacaklar</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr><th>Misafir</th><th>Telefon</th><th>Oda</th><th>Tarihler</th><th class="text-center">Kişi</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody id="cikislar"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card kart-golge">
+    <div class="card-header fw-semibold">Onay bekleyen rezervasyonlar</div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr><th>#</th><th>Misafir</th><th>Oda</th><th>Tarihler</th><th class="text-center">Kişi</th><th></th></tr>
+        </thead>
+        <tbody id="bekleyenler"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
