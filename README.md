@@ -119,6 +119,15 @@ Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekle
 | GET | `/api/rezervasyonlar/benim` | misafir | Kendi rezervasyonları + tahmini tutar (`fn_oda_tutari`) |
 | POST | `/api/rezervasyonlar/<id>/iptal` | misafir | Yalnızca kendi, check-in yapılmamış, tarihi geçmemiş rezervasyon |
 | GET | `/api/konaklamalar/benim` | misafir | Konaklamalar + tutar dökümü (`sp_konaklama_tutari`) |
+| GET | `/api/resepsiyon/bugun[?hareket=giris\|cikis]` | resepsiyon, yonetici | `vw_bugun_giris_cikis` (View 1) |
+| GET | `/api/resepsiyon/odalar` | resepsiyon, yonetici | `vw_oda_durumu` (View 2) |
+| GET | `/api/resepsiyon/rezervasyonlar[?durum=]` | resepsiyon, yonetici | Yaklaşan rezervasyonlar |
+| POST | `/api/resepsiyon/rezervasyonlar/<id>/onayla` | resepsiyon, yonetici | beklemede → onayli |
+| POST | `/api/resepsiyon/rezervasyonlar/<id>/check-in` | resepsiyon, yonetici | Konaklama başlar → oda `dolu` (trigger 007) |
+| GET | `/api/resepsiyon/ek-hizmetler` | resepsiyon, yonetici | Hizmet listesi |
+| POST | `/api/resepsiyon/konaklamalar/<id>/hizmetler` | resepsiyon, yonetici | Hesaba ek hizmet yazma |
+| GET | `/api/resepsiyon/konaklamalar/<id>/tutar` | resepsiyon, yonetici | `sp_konaklama_tutari` + hizmet kalemleri |
+| POST | `/api/resepsiyon/konaklamalar/<id>/check-out` | resepsiyon, yonetici | `sp_checkout` — tek transaction; hata olursa **ROLLBACK** |
 
 Hatalar her zaman `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
 
