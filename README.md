@@ -166,6 +166,8 @@ Sunucu çalışırken `http://127.0.0.1:5000/` adresini açın.
 | Oda durumu panosu (View 2) | `/resepsiyon/odalar` | resepsiyon, yonetici |
 | Otelde kalanlar | `/resepsiyon/konaklamalar` | resepsiyon, yonetici |
 | Konaklama hesabı: ek hizmet, tutar, check-out (`sp_checkout`) | `/resepsiyon/hesap?id=` | resepsiyon, yonetici |
+| Raporlar: aylık doluluk/gelir (`sp_aylik_rapor`) + 12 aylık Chart.js grafiği | `/yonetici` | yonetici |
+| Tanımlar: oda tipi, oda, sezon fiyatı, ek hizmet, personel (ekle/düzenle/sil) | `/yonetici/tanimlar` | yonetici |
 
 Sayfaları Jinja2 çizer, veriyi sayfanın JavaScript'i REST API'den (JWT ile) alır; böylece ekran ile API aynı iş kurallarını kullanır.
 Güvenlik: veriler her zaman `textContent` ile yazılır (XSS'e karşı) ve sayfalar `Content-Security-Policy: default-src 'self'` ile korunur.
