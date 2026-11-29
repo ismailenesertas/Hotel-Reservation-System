@@ -50,23 +50,45 @@ KISIT_MESAJLARI = {
     "odatipi_tip_adi_key": "Bu oda tipi adı zaten var",
     "ekhizmet_hizmet_adi_key": "Bu ek hizmet adı zaten var",
     "konaklama_rezervasyon_id_key": "Bu rezervasyon için check-in zaten yapılmış",
+    # Eklemede / güncellemede: başvurulan kayıt yok
     "rezervasyon_oda_id_fkey": "Böyle bir oda yok",
     "konaklamahizmeti_hizmet_id_fkey": "Böyle bir ek hizmet yok",
+    "oda_oda_tipi_id_fkey": "Böyle bir oda tipi yok",
+    "sezonfiyati_oda_tipi_id_fkey": "Böyle bir oda tipi yok",
     "odeme_odeme_turu_check": "Ödeme türü 'nakit' veya 'kart' olmalı",
 }
+
+# Silmede: kayıt başka kayıtlarca kullanılıyor (ON DELETE RESTRICT). Aynı yabancı
+# anahtar eklemede başka anlama geldiği için ayrı tabloda tutulur.
+SILME_MESAJLARI = {
+    "oda_oda_tipi_id_fkey": "Bu oda tipine bağlı odalar olduğu için silinemez",
+    "rezervasyon_oda_id_fkey": "Bu odanın rezervasyonları olduğu için silinemez",
+    "temizlikkaydi_oda_id_fkey": "Bu odanın temizlik kayıtları olduğu için silinemez",
+    "konaklamahizmeti_hizmet_id_fkey": "Bu ek hizmet konaklamalarda kullanıldığı için silinemez",
+    "konaklama_islemi_yapan_personel_id_fkey":
+        "Bu personelin işlem kayıtları olduğu için silinemez; bunun yerine pasif yapın (aktif: false)",
+    "temizlikkaydi_personel_id_fkey":
+        "Bu personelin temizlik kayıtları olduğu için silinemez; bunun yerine pasif yapın (aktif: false)",
+}
+
+
+def _kullaniliyor_mu(e):
+    return e.pgcode == "23503" and "still referenced" in (e.diag.message_detail or "")
 
 
 def _pg_mesaji(e):
     """İstemciye gösterilecek mesaj. Kendi RAISE mesajlarımız aynen, kısıt hataları özetlenerek."""
     diag = e.diag
     kod = e.pgcode
+    if _kullaniliyor_mu(e):
+        return SILME_MESAJLARI.get(
+            diag.constraint_name,
+            f"Kayıt başka kayıtlar tarafından kullanıldığı için silinemez ({diag.constraint_name})")
     if diag.constraint_name in KISIT_MESAJLARI and kod in ("23505", "23514", "23503"):
         return KISIT_MESAJLARI[diag.constraint_name]
     if kod == "23505":
         return f"Bu kayıt zaten var ({diag.constraint_name})"
     if kod == "23503":
-        if "still referenced" in (diag.message_detail or ""):
-            return f"Kayıt başka kayıtlar tarafından kullanıldığı için silinemez ({diag.constraint_name})"
         return f"İlişkili kayıt bulunamadı ({diag.constraint_name})"
     if kod == "23502":
         return f"Zorunlu alan eksik: {diag.column_name}"
@@ -97,7 +119,7 @@ def hata_yaniti(e):
     # sınıfına koyar; bu yüzden sınıfa değil koda bakmak gerekir.
     if isinstance(e, psycopg2.Error) and e.pgcode in PG_HATA_ESLEME:
         durum, kod = PG_HATA_ESLEME[e.pgcode]
-        if e.pgcode == "23503" and "still referenced" in (e.diag.message_detail or ""):
+        if _kullaniliyor_mu(e):
             durum, kod = 409, "kayit_kullaniliyor"
         return {"hata": {"kod": kod, "mesaj": _pg_mesaji(e)}}, durum
 

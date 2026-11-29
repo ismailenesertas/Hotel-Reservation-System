@@ -55,7 +55,16 @@ def test_check_kisiti_400(client, ornek_veri):
 def test_kullanilan_kayit_silinemez_409(client, ornek_veri):
     r = _sql(client, "DELETE FROM Oda WHERE id = 99001")
     assert r.status_code == 409
-    assert r.get_json()["hata"]["kod"] == "kayit_kullaniliyor"
+    assert r.get_json()["hata"] == {"kod": "kayit_kullaniliyor",
+                                    "mesaj": "Bu odanın rezervasyonları olduğu için silinemez"}
+
+
+def test_ayni_yabanci_anahtar_eklemede_farkli_mesaj(client, ornek_veri):
+    """rezervasyon_oda_id_fkey: silmede 'kullanılıyor', eklemede 'böyle bir oda yok'."""
+    r = _sql(client, """INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi)
+                        VALUES (99001, 123456789, '2031-03-01', '2031-03-02', 1)""")
+    assert r.status_code == 400
+    assert r.get_json()["hata"]["mesaj"] == "Böyle bir oda yok"
 
 
 def test_var_olmayan_iliskili_kayit_400(client, ornek_veri):
