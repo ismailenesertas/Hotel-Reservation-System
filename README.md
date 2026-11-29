@@ -86,5 +86,10 @@ cd backend
 Sunucu varsayılan olarak `http://127.0.0.1:5000` adresinde, debug kapalı çalışır (geliştirme için `backend/.env` içinde `FLASK_DEBUG=1`).
 Veritabanı bağlantı testi: `http://127.0.0.1:5000/api/db-test`
 
+## 📚 Dokümantasyon
+
+- [ER diyagramı, ilişkiler ve 3NF açıklaması](docs/er_diyagrami.md)
+- [İndeks performans karşılaştırması (EXPLAIN ANALYZE)](docs/indeks_performans.md)
+
 ## 👨‍💻 Geliştirici
 - **İsmail Enes Ertaş** - Karadeniz Teknik Üniversitesi / Yazılım Mühendisliği
