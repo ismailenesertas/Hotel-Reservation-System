@@ -26,4 +26,8 @@ def create_app():
     from app.controllers import blueprintleri_kaydet
     blueprintleri_kaydet(app)
 
+    # Swagger arayüzü: /apidocs/  (tanım: app/api_dokumani.yaml)
+    from app.utils.swagger import swagger_ayarla
+    swagger_ayarla(app)
+
     return app

@@ -1,0 +1,759 @@
+openapi: 3.0.3
+info:
+  title: Otel Rezervasyon ve Konaklama Yönetim Sistemi API
+  version: "1.0"
+  description: |
+    Veritabanı Yönetim Sistemleri dersi projesi.
+
+    **Kimlik doğrulama:** `/api/auth/giris` veya `/api/auth/kayit` yanıtındaki `access_token` değerini
+    sağ üstteki **Authorize** düğmesine yapıştırın (yalnızca token, "Bearer" yazmadan).
+
+    **Hata biçimi:** Bütün hatalar `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
+    İş kuralları veritabanındadır; API veritabanı hatalarını HTTP koduna çevirir:
+    çakışma (trigger) → **409**, CHECK / kapasite → **400**, kayıt yok → **404**.
+
+    **Veritabanı nesneleri:** `sp_bos_odalar`, `sp_konaklama_tutari`, `sp_checkout`, `sp_aylik_rapor`
+    (PROCEDURE), `vw_bugun_giris_cikis`, `vw_oda_durumu` (VIEW) bu API üzerinden çağrılır.
+
+tags:
+  - name: Sağlık
+  - name: Kimlik
+    description: Kayıt, giriş, oturum bilgisi (JWT)
+  - name: Oda arama
+    description: Herkese açık
+  - name: Misafir
+    description: "Rol: misafir — yalnızca kendi kayıtları"
+  - name: Resepsiyon
+    description: "Rol: resepsiyon, yonetici"
+  - name: Yönetici
+    description: "Rol: yonetici — tanım tablolarının CRUD işlemleri"
+  - name: Raporlar
+    description: "Rol: yonetici"
+
+paths:
+  # ------------------------------------------------------------------ sağlık
+  /api/db-test:
+    get:
+      tags: [Sağlık]
+      summary: Veritabanı bağlantı kontrolü
+      responses:
+        "200":
+          description: Bağlantı başarılı
+          content:
+            application/json:
+              example: {status: success, message: "Veritabanı bağlantısı başarılı!", version: "PostgreSQL 15.19 ..."}
+        "503": {$ref: "#/components/responses/Erisilemez"}
+
+  # ------------------------------------------------------------------ kimlik
+  /api/auth/kayit:
+    post:
+      tags: [Kimlik]
+      summary: Misafir kaydı (misafir + kullanıcı tek transaction'da)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/KayitIstegi"}
+      responses:
+        "201":
+          description: Kayıt başarılı, oturum açıldı
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/OturumYaniti"}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+        "409": {$ref: "#/components/responses/Cakisma"}
+
+  /api/auth/giris:
+    post:
+      tags: [Kimlik]
+      summary: Giriş — JWT döndürür
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kullanici_adi, sifre]
+              properties:
+                kullanici_adi: {type: string, example: resepsiyon1}
+                sifre: {type: string, format: password}
+      responses:
+        "200":
+          description: Giriş başarılı
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/OturumYaniti"}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+        "401":
+          description: Kullanıcı adı veya parola hatalı (ikisi için aynı mesaj)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Hata"}
+              example: {hata: {kod: giris_basarisiz, mesaj: "Kullanıcı adı veya parola hatalı"}}
+        "403":
+          description: Pasif personel hesabı
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Hata"}
+
+  /api/auth/ben:
+    get:
+      tags: [Kimlik]
+      summary: Token sahibinin hesap bilgisi
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Hesap (misafirse misafir kaydıyla)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kullanici: {$ref: "#/components/schemas/Kullanici"}
+                  misafir: {$ref: "#/components/schemas/Misafir"}
+        "401": {$ref: "#/components/responses/KimlikGerekli"}
+
+  # ------------------------------------------------------------------ oda arama
+  /api/oda-tipleri:
+    get:
+      tags: [Oda arama]
+      summary: Oda tipleri
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/OdaTipi"}}
+
+  /api/odalar/bos:
+    get:
+      tags: [Oda arama]
+      summary: Boş odalar ve fiyatları (sp_bos_odalar — PROCEDURE, refcursor)
+      description: Fiyat, konaklanan her gecenin sezon fiyatının toplamıdır (sezon yoksa temel fiyat).
+      parameters:
+        - {name: giris, in: query, required: true, schema: {type: string, format: date}, example: "2026-12-10"}
+        - {name: cikis, in: query, required: true, schema: {type: string, format: date}, example: "2026-12-13"}
+        - {name: oda_tipi_id, in: query, schema: {type: integer}}
+        - {name: kisi_sayisi, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        "200":
+          description: Fiyata göre sıralı boş odalar
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/BosOda"}}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+
+  # ------------------------------------------------------------------ misafir
+  /api/rezervasyonlar:
+    post:
+      tags: [Misafir]
+      summary: Rezervasyon oluştur (çakışma → trigger 005, kapasite → trigger 006)
+      description: Misafir kimliği token'dan alınır. Yeni rezervasyon `beklemede` durumundadır.
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi]
+              properties:
+                oda_id: {type: integer}
+                giris_tarihi: {type: string, format: date, example: "2026-12-10"}
+                cikis_tarihi: {type: string, format: date, example: "2026-12-13"}
+                kisi_sayisi: {type: integer, minimum: 1, example: 2}
+      responses:
+        "201":
+          description: Oluşturuldu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rezervasyon: {$ref: "#/components/schemas/Rezervasyon"}
+                  tahmini_tutar: {type: number, example: 4050.0}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+        "401": {$ref: "#/components/responses/KimlikGerekli"}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+        "409":
+          description: Tarihler başka bir rezervasyonla çakışıyor (trigger 005)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Hata"}
+              example: {hata: {kod: cakisma, mesaj: "Rezervasyon çakışması: oda 12 için 2026-12-10 - 2026-12-13 tarihleri, #612 numaralı rezervasyonla (2026-12-09 - 2026-12-11) çakışıyor"}}
+
+  /api/rezervasyonlar/benim:
+    get:
+      tags: [Misafir]
+      summary: Rezervasyonlarım (+ tahmini tutar)
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/RezervasyonOzeti"}}
+        "401": {$ref: "#/components/responses/KimlikGerekli"}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+
+  /api/rezervasyonlar/{rezervasyon_id}/iptal:
+    post:
+      tags: [Misafir]
+      summary: Rezervasyonumu iptal et
+      description: Yalnızca kendi, check-in yapılmamış, giriş tarihi geçmemiş rezervasyon. Başkasının rezervasyonu için 404.
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: "#/components/parameters/RezervasyonId"}]
+      responses:
+        "200":
+          description: İptal edildi
+          content:
+            application/json:
+              schema: {type: object, properties: {rezervasyon: {$ref: "#/components/schemas/Rezervasyon"}}}
+        "404": {$ref: "#/components/responses/Bulunamadi"}
+        "409": {$ref: "#/components/responses/GecersizDurum"}
+
+  /api/konaklamalar/benim:
+    get:
+      tags: [Misafir]
+      summary: Konaklamalarım (her biri için sp_konaklama_tutari dökümü)
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    konaklama_id: {type: integer}
+                    rezervasyon_id: {type: integer}
+                    oda_no: {type: string}
+                    oda_tipi: {type: string}
+                    giris_tarihi: {type: string, format: date}
+                    cikis_tarihi: {type: string, format: date}
+                    gercek_giris_zamani: {type: string, format: date-time}
+                    gercek_cikis_zamani: {type: string, format: date-time, nullable: true}
+                    durum: {type: string, enum: [devam_ediyor, tamamlandi]}
+                    tutar: {$ref: "#/components/schemas/Tutar"}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+
+  # ------------------------------------------------------------------ resepsiyon
+  /api/resepsiyon/bugun:
+    get:
+      tags: [Resepsiyon]
+      summary: Bugün giriş / çıkış yapacaklar (vw_bugun_giris_cikis — VIEW 1)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: hareket, in: query, schema: {type: string, enum: [giris, cikis]}}
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/BugunHareket"}}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+
+  /api/resepsiyon/odalar:
+    get:
+      tags: [Resepsiyon]
+      summary: Oda durumu ve son temizlik tarihi (vw_oda_durumu — VIEW 2)
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/OdaDurumu"}}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+
+  /api/resepsiyon/rezervasyonlar:
+    get:
+      tags: [Resepsiyon]
+      summary: Yaklaşan rezervasyonlar (çıkış tarihi bugün veya sonra)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: durum, in: query, schema: {type: string, enum: [beklemede, onayli, iptal, tamamlandi]}}
+      responses:
+        "200": {description: Liste}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+
+  /api/resepsiyon/rezervasyonlar/{rezervasyon_id}/onayla:
+    post:
+      tags: [Resepsiyon]
+      summary: Rezervasyonu onayla (beklemede → onayli)
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: "#/components/parameters/RezervasyonId"}]
+      responses:
+        "200": {description: Onaylandı}
+        "404": {$ref: "#/components/responses/Bulunamadi"}
+        "409": {$ref: "#/components/responses/GecersizDurum"}
+
+  /api/resepsiyon/rezervasyonlar/{rezervasyon_id}/check-in:
+    post:
+      tags: [Resepsiyon]
+      summary: Check-in (Konaklama kaydı; trigger 007 odayı 'dolu' yapar)
+      description: İşlemi yapan personel token'dan alınır. Oda 'dolu' veya 'bakimda' ise 409.
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: "#/components/parameters/RezervasyonId"}]
+      responses:
+        "201":
+          description: Konaklama başladı
+          content:
+            application/json:
+              schema: {type: object, properties: {konaklama: {$ref: "#/components/schemas/Konaklama"}}}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+        "404": {$ref: "#/components/responses/Bulunamadi"}
+        "409": {$ref: "#/components/responses/GecersizDurum"}
+
+  /api/resepsiyon/ek-hizmetler:
+    get:
+      tags: [Resepsiyon]
+      summary: Ek hizmet listesi
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/EkHizmet"}}
+
+  /api/resepsiyon/konaklamalar/{konaklama_id}/hizmetler:
+    post:
+      tags: [Resepsiyon]
+      summary: Konaklama hesabına ek hizmet yaz
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: "#/components/parameters/KonaklamaId"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hizmet_id]
+              properties:
+                hizmet_id: {type: integer}
+                adet: {type: integer, minimum: 1, maximum: 100, default: 1}
+      responses:
+        "201": {description: Eklendi}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+        "404": {$ref: "#/components/responses/Bulunamadi"}
+        "409": {$ref: "#/components/responses/GecersizDurum"}
+
+  /api/resepsiyon/konaklamalar/{konaklama_id}/tutar:
+    get:
+      tags: [Resepsiyon]
+      summary: Hesap dökümü (sp_konaklama_tutari — PROCEDURE, OUT parametreleri)
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: "#/components/parameters/KonaklamaId"}]
+      responses:
+        "200":
+          description: Tutar ve hizmet kalemleri
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  konaklama_id: {type: integer}
+                  tutar: {$ref: "#/components/schemas/Tutar"}
+                  hizmetler: {type: array, items: {type: object}}
+        "404": {$ref: "#/components/responses/Bulunamadi"}
+
+  /api/resepsiyon/konaklamalar/{konaklama_id}/check-out:
+    post:
+      tags: [Resepsiyon]
+      summary: Check-out (sp_checkout — TEK TRANSACTION, hata olursa ROLLBACK)
+      description: |
+        Konaklama kapatılır, kalan tutar ödeme olarak kaydedilir, oda 'temizlikte' olur, rezervasyon 'tamamlandi' olur.
+        Herhangi bir adım başarısız olursa hiçbiri kalıcı olmaz.
+        **ROLLBACK denemesi:** `odeme_turu` olarak `"cek"` gönderin → 400; konaklama açık ve oda 'dolu' kalır.
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: "#/components/parameters/KonaklamaId"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [odeme_turu]
+              properties:
+                odeme_turu: {type: string, description: "nakit | kart (veritabanındaki CHECK kısıtı denetler)", example: kart}
+      responses:
+        "200":
+          description: Check-out tamamlandı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  konaklama_id: {type: integer}
+                  alinan_odeme: {type: number}
+                  tutar: {$ref: "#/components/schemas/Tutar"}
+        "400":
+          description: Geçersiz ödeme türü — tüm adımlar geri alındı (ROLLBACK)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Hata"}
+              example: {hata: {kod: kural_ihlali, mesaj: "Ödeme türü 'nakit' veya 'kart' olmalı"}}
+        "404": {$ref: "#/components/responses/Bulunamadi"}
+        "409": {$ref: "#/components/responses/GecersizDurum"}
+
+  # ------------------------------------------------------------------ yönetici CRUD
+  /api/yonetici/oda-tipleri:
+    get: {tags: [Yönetici], summary: Oda tipleri, security: [{bearerAuth: []}], responses: {"200": {description: Liste}, "403": {$ref: "#/components/responses/Yetkisiz"}}}
+    post:
+      tags: [Yönetici]
+      summary: Oda tipi ekle
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OdaTipiIstegi"}}}}
+      responses: {"201": {description: Eklendi}, "400": {$ref: "#/components/responses/GecersizIstek"}, "409": {$ref: "#/components/responses/Cakisma"}}
+  /api/yonetici/oda-tipleri/{kayit_id}:
+    parameters: [{$ref: "#/components/parameters/KayitId"}]
+    get: {tags: [Yönetici], summary: Oda tipi, security: [{bearerAuth: []}], responses: {"200": {description: Kayıt}, "404": {$ref: "#/components/responses/Bulunamadi"}}}
+    put:
+      tags: [Yönetici]
+      summary: Oda tipi güncelle (kaydın tamamı)
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OdaTipiIstegi"}}}}
+      responses: {"200": {description: Güncellendi}, "400": {$ref: "#/components/responses/GecersizIstek"}, "404": {$ref: "#/components/responses/Bulunamadi"}}
+    delete: {tags: [Yönetici], summary: Oda tipi sil (odası varsa 409), security: [{bearerAuth: []}], responses: {"204": {description: Silindi}, "404": {$ref: "#/components/responses/Bulunamadi"}, "409": {$ref: "#/components/responses/Kullaniliyor"}}}
+
+  /api/yonetici/odalar:
+    get: {tags: [Yönetici], summary: Odalar, security: [{bearerAuth: []}], responses: {"200": {description: Liste}}}
+    post:
+      tags: [Yönetici]
+      summary: Oda ekle
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OdaIstegi"}}}}
+      responses: {"201": {description: Eklendi}, "400": {$ref: "#/components/responses/GecersizIstek"}, "409": {$ref: "#/components/responses/Cakisma"}}
+  /api/yonetici/odalar/{kayit_id}:
+    parameters: [{$ref: "#/components/parameters/KayitId"}]
+    get: {tags: [Yönetici], summary: Oda, security: [{bearerAuth: []}], responses: {"200": {description: Kayıt}, "404": {$ref: "#/components/responses/Bulunamadi"}}}
+    put:
+      tags: [Yönetici]
+      summary: Oda güncelle (durum yalnızca bos ↔ bakimda)
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OdaIstegi"}}}}
+      responses: {"200": {description: Güncellendi}, "404": {$ref: "#/components/responses/Bulunamadi"}, "409": {$ref: "#/components/responses/GecersizDurum"}}
+    delete: {tags: [Yönetici], summary: Oda sil (rezervasyonu varsa 409), security: [{bearerAuth: []}], responses: {"204": {description: Silindi}, "404": {$ref: "#/components/responses/Bulunamadi"}, "409": {$ref: "#/components/responses/Kullaniliyor"}}}
+
+  /api/yonetici/sezon-fiyatlari:
+    get: {tags: [Yönetici], summary: Sezon fiyatları, security: [{bearerAuth: []}], responses: {"200": {description: Liste}}}
+    post:
+      tags: [Yönetici]
+      summary: Sezon fiyatı ekle (çakışan dönem → trigger 004, 409)
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/SezonFiyatiIstegi"}}}}
+      responses: {"201": {description: Eklendi}, "400": {$ref: "#/components/responses/GecersizIstek"}, "409": {$ref: "#/components/responses/Cakisma"}}
+  /api/yonetici/sezon-fiyatlari/{kayit_id}:
+    parameters: [{$ref: "#/components/parameters/KayitId"}]
+    get: {tags: [Yönetici], summary: Sezon fiyatı, security: [{bearerAuth: []}], responses: {"200": {description: Kayıt}, "404": {$ref: "#/components/responses/Bulunamadi"}}}
+    put:
+      tags: [Yönetici]
+      summary: Sezon fiyatı güncelle
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/SezonFiyatiIstegi"}}}}
+      responses: {"200": {description: Güncellendi}, "404": {$ref: "#/components/responses/Bulunamadi"}, "409": {$ref: "#/components/responses/Cakisma"}}
+    delete: {tags: [Yönetici], summary: Sezon fiyatı sil, security: [{bearerAuth: []}], responses: {"204": {description: Silindi}, "404": {$ref: "#/components/responses/Bulunamadi"}}}
+
+  /api/yonetici/ek-hizmetler:
+    get: {tags: [Yönetici], summary: Ek hizmetler, security: [{bearerAuth: []}], responses: {"200": {description: Liste}}}
+    post:
+      tags: [Yönetici]
+      summary: Ek hizmet ekle
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/EkHizmetIstegi"}}}}
+      responses: {"201": {description: Eklendi}, "400": {$ref: "#/components/responses/GecersizIstek"}, "409": {$ref: "#/components/responses/Cakisma"}}
+  /api/yonetici/ek-hizmetler/{kayit_id}:
+    parameters: [{$ref: "#/components/parameters/KayitId"}]
+    get: {tags: [Yönetici], summary: Ek hizmet, security: [{bearerAuth: []}], responses: {"200": {description: Kayıt}, "404": {$ref: "#/components/responses/Bulunamadi"}}}
+    put:
+      tags: [Yönetici]
+      summary: Ek hizmet güncelle
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/EkHizmetIstegi"}}}}
+      responses: {"200": {description: Güncellendi}, "404": {$ref: "#/components/responses/Bulunamadi"}}
+    delete: {tags: [Yönetici], summary: Ek hizmet sil (kullanılmışsa 409), security: [{bearerAuth: []}], responses: {"204": {description: Silindi}, "404": {$ref: "#/components/responses/Bulunamadi"}, "409": {$ref: "#/components/responses/Kullaniliyor"}}}
+
+  /api/yonetici/personel:
+    get: {tags: [Yönetici], summary: Personel, security: [{bearerAuth: []}], responses: {"200": {description: Liste}}}
+    post:
+      tags: [Yönetici]
+      summary: Personel ekle
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PersonelIstegi"}}}}
+      responses: {"201": {description: Eklendi}, "400": {$ref: "#/components/responses/GecersizIstek"}}
+  /api/yonetici/personel/{kayit_id}:
+    parameters: [{$ref: "#/components/parameters/KayitId"}]
+    get: {tags: [Yönetici], summary: Personel, security: [{bearerAuth: []}], responses: {"200": {description: Kayıt}, "404": {$ref: "#/components/responses/Bulunamadi"}}}
+    put:
+      tags: [Yönetici]
+      summary: Personel güncelle (ör. aktif false = pasif)
+      security: [{bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PersonelIstegi"}}}}
+      responses: {"200": {description: Güncellendi}, "404": {$ref: "#/components/responses/Bulunamadi"}}
+    delete: {tags: [Yönetici], summary: Personel sil (işlem kaydı varsa 409 — pasif yapın), security: [{bearerAuth: []}], responses: {"204": {description: Silindi}, "404": {$ref: "#/components/responses/Bulunamadi"}, "409": {$ref: "#/components/responses/Kullaniliyor"}}}
+
+  # ------------------------------------------------------------------ raporlar
+  /api/yonetici/raporlar/aylik:
+    get:
+      tags: [Raporlar]
+      summary: Aylık doluluk ve gelir (sp_aylik_rapor — PROCEDURE)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: yil, in: query, schema: {type: integer}, example: 2026, description: "Varsayılan: bu yıl"}
+        - {name: ay, in: query, schema: {type: integer, minimum: 1, maximum: 12}, example: 11, description: "Varsayılan: bu ay"}
+      responses:
+        "200":
+          description: Rapor
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AylikRapor"}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+
+  /api/yonetici/raporlar/yillik:
+    get:
+      tags: [Raporlar]
+      summary: 12 aylık seri (her ay için sp_aylik_rapor)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: yil, in: query, schema: {type: integer}, example: 2026}
+      responses:
+        "200":
+          description: 12 elemanlı liste
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/AylikRapor"}}
+
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+
+  parameters:
+    RezervasyonId: {name: rezervasyon_id, in: path, required: true, schema: {type: integer}}
+    KonaklamaId: {name: konaklama_id, in: path, required: true, schema: {type: integer}}
+    KayitId: {name: kayit_id, in: path, required: true, schema: {type: integer}}
+
+  responses:
+    GecersizIstek:
+      description: Geçersiz veri (doğrulama, CHECK kısıtı, kapasite trigger'ı, prosedür parametresi)
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}, example: {hata: {kod: kural_ihlali, mesaj: "Kapasite aşımı: oda 3 en fazla 2 kişiliktir, 3 kişi istendi"}}}}
+    KimlikGerekli:
+      description: Token yok, geçersiz veya süresi dolmuş
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}, example: {hata: {kod: kimlik_dogrulama_gerekli, mesaj: "Bu işlem için giriş yapmalısınız (Authorization: Bearer <token>)"}}}}
+    Yetkisiz:
+      description: Rol bu işlem için yetkili değil
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}, example: {hata: {kod: yetkisiz, mesaj: "Bu işlem için yetkiniz yok"}}}}
+    Bulunamadi:
+      description: Kayıt bulunamadı
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}, example: {hata: {kod: bulunamadi, mesaj: "Rezervasyon bulunamadı"}}}}
+    Cakisma:
+      description: Benzersizlik veya çakışma ihlali
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}, example: {hata: {kod: kayit_zaten_var, mesaj: "Bu e-posta adresi zaten kayıtlı"}}}}
+    GecersizDurum:
+      description: İşlem kaydın mevcut durumuyla çelişiyor
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}, example: {hata: {kod: gecersiz_durum, mesaj: "Check-in yapılmış rezervasyon iptal edilemez"}}}}
+    Kullaniliyor:
+      description: Kayıt başka kayıtlarca kullanıldığı için silinemez (ON DELETE RESTRICT)
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}, example: {hata: {kod: kayit_kullaniliyor, mesaj: "Bu oda tipine bağlı odalar olduğu için silinemez"}}}}
+    Erisilemez:
+      description: Veritabanına erişilemiyor
+      content: {application/json: {schema: {$ref: "#/components/schemas/Hata"}}}
+
+  schemas:
+    Hata:
+      type: object
+      properties:
+        hata:
+          type: object
+          properties:
+            kod: {type: string, example: cakisma}
+            mesaj: {type: string}
+    KayitIstegi:
+      type: object
+      required: [kullanici_adi, sifre, ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi]
+      properties:
+        kullanici_adi: {type: string, pattern: "^[A-Za-z0-9_.]{3,50}$", example: ayse.yilmaz}
+        sifre: {type: string, format: password, minLength: 8}
+        ad: {type: string, example: Ayşe}
+        soyad: {type: string, example: Yılmaz}
+        tc_pasaport_no: {type: string, example: "12345678901"}
+        telefon: {type: string, example: "05321112233"}
+        eposta: {type: string, format: email, example: ayse@example.com}
+        dogum_tarihi: {type: string, format: date, example: "1995-04-12"}
+    OturumYaniti:
+      type: object
+      properties:
+        access_token: {type: string}
+        token_type: {type: string, example: Bearer}
+        kullanici: {$ref: "#/components/schemas/Kullanici"}
+        misafir: {$ref: "#/components/schemas/Misafir"}
+    Kullanici:
+      type: object
+      properties:
+        id: {type: integer}
+        kullanici_adi: {type: string}
+        rol: {type: string, enum: [misafir, resepsiyon, yonetici]}
+        misafir_id: {type: integer, nullable: true}
+        personel_id: {type: integer, nullable: true}
+    Misafir:
+      type: object
+      properties:
+        id: {type: integer}
+        ad: {type: string}
+        soyad: {type: string}
+        tc_pasaport_no: {type: string}
+        telefon: {type: string}
+        eposta: {type: string}
+        dogum_tarihi: {type: string, format: date}
+        kayit_tarihi: {type: string, format: date-time}
+    OdaTipi:
+      type: object
+      properties:
+        id: {type: integer}
+        tip_adi: {type: string, example: deluxe}
+        kapasite: {type: integer}
+        temel_fiyat: {type: number}
+        aciklama: {type: string, nullable: true}
+    BosOda:
+      type: object
+      properties:
+        oda_id: {type: integer}
+        oda_no: {type: string}
+        kat: {type: integer}
+        oda_tipi_id: {type: integer}
+        oda_tipi: {type: string}
+        kapasite: {type: integer}
+        gece_sayisi: {type: integer}
+        toplam_fiyat: {type: number}
+    Rezervasyon:
+      type: object
+      properties:
+        id: {type: integer}
+        misafir_id: {type: integer}
+        oda_id: {type: integer}
+        giris_tarihi: {type: string, format: date}
+        cikis_tarihi: {type: string, format: date}
+        kisi_sayisi: {type: integer}
+        durum: {type: string, enum: [beklemede, onayli, iptal, tamamlandi]}
+        olusturma_tarihi: {type: string, format: date-time}
+        gece_sayisi: {type: integer}
+    RezervasyonOzeti:
+      type: object
+      properties:
+        id: {type: integer}
+        oda_no: {type: string}
+        oda_tipi: {type: string}
+        giris_tarihi: {type: string, format: date}
+        cikis_tarihi: {type: string, format: date}
+        gece_sayisi: {type: integer}
+        durum: {type: string}
+        tahmini_tutar: {type: number}
+        check_in_yapildi: {type: boolean}
+    Konaklama:
+      type: object
+      properties:
+        id: {type: integer}
+        rezervasyon_id: {type: integer}
+        gercek_giris_zamani: {type: string, format: date-time}
+        gercek_cikis_zamani: {type: string, format: date-time, nullable: true}
+        islemi_yapan_personel_id: {type: integer}
+        durum: {type: string, enum: [devam_ediyor, tamamlandi]}
+    Tutar:
+      type: object
+      description: sp_konaklama_tutari OUT parametreleri
+      properties:
+        oda_tutari: {type: number, example: 6000.0}
+        hizmet_tutari: {type: number, example: 1800.0}
+        toplam: {type: number, example: 7800.0}
+        odenen: {type: number, example: 1000.0}
+        kalan: {type: number, example: 6800.0}
+    EkHizmet:
+      type: object
+      properties:
+        id: {type: integer}
+        hizmet_adi: {type: string}
+        birim_fiyat: {type: number}
+    BugunHareket:
+      type: object
+      properties:
+        hareket: {type: string, enum: [giris, cikis]}
+        rezervasyon_id: {type: integer}
+        misafir_adi: {type: string}
+        telefon: {type: string}
+        oda_no: {type: string}
+        oda_tipi: {type: string}
+        giris_tarihi: {type: string, format: date}
+        cikis_tarihi: {type: string, format: date}
+        kisi_sayisi: {type: integer}
+        rezervasyon_durumu: {type: string}
+        konaklama_id: {type: integer, nullable: true}
+        check_in_yapildi: {type: boolean}
+        check_out_yapildi: {type: boolean}
+    OdaDurumu:
+      type: object
+      properties:
+        oda_id: {type: integer}
+        oda_no: {type: string}
+        kat: {type: integer}
+        oda_tipi: {type: string}
+        kapasite: {type: integer}
+        durum: {type: string, enum: [bos, dolu, temizlikte, bakimda]}
+        son_temizlik_tarihi: {type: string, format: date-time, nullable: true}
+        son_temizleyen: {type: string, nullable: true}
+        mevcut_misafir: {type: string, nullable: true}
+        planlanan_cikis: {type: string, format: date, nullable: true}
+    AylikRapor:
+      type: object
+      description: sp_aylik_rapor OUT parametreleri
+      properties:
+        yil: {type: integer}
+        ay: {type: integer}
+        oda_sayisi: {type: integer}
+        toplam_oda_gece: {type: integer}
+        dolu_oda_gece: {type: integer}
+        doluluk_orani: {type: number, example: 53.39}
+        rezervasyon_sayisi: {type: integer}
+        gelir: {type: number, example: 839550.0}
+    OdaTipiIstegi:
+      type: object
+      required: [tip_adi, kapasite, temel_fiyat]
+      properties:
+        tip_adi: {type: string}
+        kapasite: {type: integer, minimum: 1, maximum: 20}
+        temel_fiyat: {type: number, minimum: 0}
+        aciklama: {type: string}
+    OdaIstegi:
+      type: object
+      required: [oda_no, kat, oda_tipi_id]
+      properties:
+        oda_no: {type: string, example: "501"}
+        kat: {type: integer}
+        oda_tipi_id: {type: integer}
+        durum: {type: string, enum: [bos, bakimda]}
+    SezonFiyatiIstegi:
+      type: object
+      required: [oda_tipi_id, baslangic_tarihi, bitis_tarihi, gecelik_fiyat]
+      properties:
+        oda_tipi_id: {type: integer}
+        baslangic_tarihi: {type: string, format: date}
+        bitis_tarihi: {type: string, format: date}
+        gecelik_fiyat: {type: number, minimum: 0}
+    EkHizmetIstegi:
+      type: object
+      required: [hizmet_adi, birim_fiyat]
+      properties:
+        hizmet_adi: {type: string}
+        birim_fiyat: {type: number, minimum: 0}
+    PersonelIstegi:
+      type: object
+      required: [ad, soyad, gorev]
+      properties:
+        ad: {type: string}
+        soyad: {type: string}
+        gorev: {type: string, enum: [resepsiyon, kat_gorevlisi, yonetici]}
+        ise_giris_tarihi: {type: string, format: date}
+        aktif: {type: boolean}
