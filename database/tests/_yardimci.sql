@@ -28,6 +28,29 @@ BEGIN
     END IF;
 END $$;
 
+-- hata_bekle'nin daha sıkı hali: SQLSTATE'e ek olarak hata mesajında belirli bir
+-- metnin (ör. kısıt adı) geçmesini bekler. Aynı SQLSTATE'i veren farklı kısıtları
+-- (ör. iki ayrı CHECK -> 23514) birbirinden ayırt etmek için kullanılır.
+CREATE FUNCTION pg_temp.hata_bekle_mesaj(p_aciklama text, p_sqlstate text, p_mesaj_parcasi text, p_sql text)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+    calisti boolean := false;
+BEGIN
+    BEGIN
+        EXECUTE p_sql;
+        calisti := true;
+    EXCEPTION WHEN OTHERS THEN
+        IF SQLSTATE <> p_sqlstate OR position(p_mesaj_parcasi IN SQLERRM) = 0 THEN
+            RAISE EXCEPTION 'BAŞARISIZ: % -> beklenen hata % ("%" içeren), gelen % (%)',
+                p_aciklama, p_sqlstate, p_mesaj_parcasi, SQLSTATE, SQLERRM;
+        END IF;
+        RAISE NOTICE 'GEÇTİ   : % (reddedildi: %, "%")', p_aciklama, SQLSTATE, p_mesaj_parcasi;
+    END;
+    IF calisti THEN
+        RAISE EXCEPTION 'BAŞARISIZ: % -> hata bekleniyordu ama sorgu çalıştı', p_aciklama;
+    END IF;
+END $$;
+
 -- Verilen SQL'in HATASIZ çalışmasını bekler (geçerli veri kabul edilmeli).
 CREATE FUNCTION pg_temp.basari_bekle(p_aciklama text, p_sql text)
 RETURNS void LANGUAGE plpgsql AS $$
