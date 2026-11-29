@@ -86,6 +86,20 @@ cd backend
 Sunucu varsayılan olarak `http://127.0.0.1:5000` adresinde, debug kapalı çalışır (geliştirme için `backend/.env` içinde `FLASK_DEBUG=1`).
 Veritabanı bağlantı testi: `http://127.0.0.1:5000/api/db-test`
 
+### 4. Backend testleri (pytest)
+Testler asıl veritabanına dokunmaz; ayrı bir `otel_db_test` veritabanında çalışır ve her test sonunda değişiklikleri geri alır.
+```powershell
+# Test veritabanını oluştur / temiz şemaya döndür (yalnızca otel_db_test etkilenir)
+docker exec otel_postgres_db rm -rf /tmp/database
+docker cp database/. otel_postgres_db:/tmp/database
+docker exec otel_postgres_db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /tmp/database/test_veritabani_kur.sql
+
+# Test bağımlılıkları ve testler
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+cd backend
+..\.venv\Scripts\python -m pytest
+```
+
 ## 📚 Dokümantasyon
 
 - [ER diyagramı, ilişkiler ve 3NF açıklaması](docs/er_diyagrami.md)
