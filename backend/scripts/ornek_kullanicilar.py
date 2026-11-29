@@ -6,7 +6,8 @@ Hesaplar örnek verideki (database/seed.sql) kişilere bağlanır:
     resepsiyon1, resepsiyon2 -> ilk iki 'resepsiyon' görevli personel
     misafir01 ... misafir05  -> misafir01@example.com ... misafir05@example.com
 
-Parola komut satırından verilir veya sorulur; koda/repoya parola YAZILMAZ.
+Parola sırasıyla --sifre argümanından, ORNEK_SIFRE ortam değişkeninden alınır ya da
+sorulur; koda/repoya parola YAZILMAZ.
 Bütün hesaplar aynı parolayı kullanır (yalnızca yerel demo içindir).
 Var olan kullanıcı adları ve zaten hesabı olan kişiler atlanır: betiği tekrar
 çalıştırmak güvenlidir. Tüm hesaplar tek transaction'da eklenir.
@@ -17,6 +18,7 @@ Kullanım (backend klasöründe):
 """
 import argparse
 import getpass
+import os
 import sys
 
 from werkzeug.security import generate_password_hash
@@ -67,11 +69,28 @@ def ornek_kullanicilari_olustur(cur, sifre):
     return sonuc
 
 
+def _gizli_giris_destekleniyor():
+    """
+    getpass, Windows'ta gerçek bir konsol yoksa (ör. VS Code'daki Git Bash terminali)
+    tuşları okuyamayıp takılabilir. Böyle terminallerde görünür girişe geçilir.
+    """
+    return sys.stdin.isatty() and "MSYSTEM" not in os.environ
+
+
+def _sor(istem):
+    if _gizli_giris_destekleniyor():
+        return getpass.getpass(istem)
+    return input(istem + "(yazdığınız görünecek) ")
+
+
 def _parola_al(arguman):
     if arguman is not None:
         return arguman
-    sifre = getpass.getpass("Örnek hesapların parolası (en az 8 karakter): ")
-    if getpass.getpass("Parola (tekrar): ") != sifre:
+    if os.getenv("ORNEK_SIFRE"):
+        return os.environ["ORNEK_SIFRE"]
+    print("Not: parola yazarken ekranda karakter görünmeyebilir; yazıp Enter'a basın.")
+    sifre = _sor("Örnek hesapların parolası (en az 8 karakter): ")
+    if _sor("Parola (tekrar): ") != sifre:
         sys.exit("Parolalar eşleşmiyor, hiçbir şey yapılmadı.")
     return sifre
 
