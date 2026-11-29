@@ -4,7 +4,6 @@
 |---|---|
 | **Ders** | Veritabanı Yönetim Sistemleri |
 | **Öğrenci** | İsmail Enes Ertaş — Karadeniz Teknik Üniversitesi, Yazılım Mühendisliği |
-| **Çalışma şekli** | Bireysel (dersin yürütücüsüne bildirildi) |
 | **Depo** | https://github.com/ismailenesertas/Hotel-Reservation-System |
 | **Teknolojiler** | PostgreSQL 15 (Docker), Python 3.10, Flask 3.1, Flask-JWT-Extended, Jinja2, Bootstrap 5.3, Chart.js 4.6 |
 | **Rapor tarihi** | Kasım 2026 |
