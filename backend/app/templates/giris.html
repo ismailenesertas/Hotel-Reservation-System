@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card kart-golge">
+      <div class="card-body">
+        <form id="girisFormu" novalidate>
+          <div class="mb-3">
+            <label for="kullanici_adi" class="form-label">Kullanıcı adı</label>
+            <input type="text" class="form-control" id="kullanici_adi" name="kullanici_adi"
+                   autocomplete="username" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="sifre" class="form-label">Parola</label>
+            <input type="password" class="form-control" id="sifre" name="sifre"
+                   autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Giriş yap</button>
+        </form>
+      </div>
+      <div class="card-footer text-center small">
+        Hesabınız yok mu? <a href="/kayit">Kayıt olun</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

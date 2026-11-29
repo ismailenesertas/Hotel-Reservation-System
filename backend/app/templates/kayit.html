@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card kart-golge">
+      <div class="card-body">
+        <form id="kayitFormu" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="ad" class="form-label">Ad</label>
+              <input type="text" class="form-control" id="ad" name="ad" maxlength="50" required>
+            </div>
+            <div class="col-md-6">
+              <label for="soyad" class="form-label">Soyad</label>
+              <input type="text" class="form-control" id="soyad" name="soyad" maxlength="50" required>
+            </div>
+            <div class="col-md-6">
+              <label for="tc_pasaport_no" class="form-label">TC kimlik / pasaport no</label>
+              <input type="text" class="form-control" id="tc_pasaport_no" name="tc_pasaport_no" maxlength="30" required>
+            </div>
+            <div class="col-md-6">
+              <label for="dogum_tarihi" class="form-label">Doğum tarihi</label>
+              <input type="date" class="form-control" id="dogum_tarihi" name="dogum_tarihi" required>
+            </div>
+            <div class="col-md-6">
+              <label for="eposta" class="form-label">E-posta</label>
+              <input type="email" class="form-control" id="eposta" name="eposta" maxlength="100"
+                     autocomplete="email" required>
+            </div>
+            <div class="col-md-6">
+              <label for="telefon" class="form-label">Telefon</label>
+              <input type="tel" class="form-control" id="telefon" name="telefon" maxlength="20" required>
+            </div>
+            <div class="col-md-6">
+              <label for="kullanici_adi" class="form-label">Kullanıcı adı</label>
+              <input type="text" class="form-control" id="kullanici_adi" name="kullanici_adi"
+                     pattern="[A-Za-z0-9_.]{3,50}" autocomplete="username" required>
+              <div class="form-text">3-50 karakter; harf, rakam, "_" ve "."</div>
+            </div>
+            <div class="col-md-6">
+              <label for="sifre" class="form-label">Parola</label>
+              <input type="password" class="form-control" id="sifre" name="sifre" minlength="8"
+                     autocomplete="new-password" required>
+              <div class="form-text">En az 8 karakter</div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-4">Kayıt ol</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
