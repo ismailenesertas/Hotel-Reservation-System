@@ -1,0 +1,13 @@
+"""
+CONTROLLER katmanı: HTTP uç noktaları (Flask Blueprint).
+
+İsteği okur ve doğrular, ilgili service fonksiyonunu çağırır, sonucu JSON ve
+uygun HTTP durum koduyla döndürür. SQL içermez.
+"""
+
+
+def blueprintleri_kaydet(app):
+    """Tüm controller blueprint'lerini uygulamaya kaydeder."""
+    from app.controllers.saglik_controller import saglik_bp
+
+    app.register_blueprint(saglik_bp)
