@@ -138,6 +138,13 @@ Başka kayıtlarca kullanılan bir kayıt silinmek istenirse **409** ve nedenini
 
 Hatalar her zaman `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
 
+### 7. API dokümantasyonu ve Postman
+- **Swagger (OpenAPI 3):** sunucu çalışırken `http://127.0.0.1:5000/apidocs/` — uç noktalar tarayıcıdan denenebilir. Girişten aldığınız `access_token` değerini **Authorize** düğmesine yapıştırın. Tanım: [`backend/app/api_dokumani.yaml`](backend/app/api_dokumani.yaml); kodla birebir uyumu `test_api_dokumani.py` ile denetlenir.
+- **Postman:** [`postman/`](postman/) klasöründeki koleksiyonu ve `Otel - Yerel` ortamını içe aktarın, ortamdaki `sifre` değişkenine örnek hesapların parolasını yazın.
+  - `1. Kimlik` klasöründeki giriş istekleri token'ları otomatik saklar.
+  - `6. Video senaryosu` klasörü Runner ile sırayla çalıştırıldığında **çakışan rezervasyon (409)**, **kapasite aşımı (400)**, **check-in → oda dolu**, **başarısız check-out → ROLLBACK** ve **başarılı check-out → oda temizlikte** adımlarını otomatik kontrollerle gösterir. Senaryo veritabanına gerçek bir rezervasyon, konaklama ve ödeme ekler.
+  - Komut satırından: `npx newman run postman/Otel_API.postman_collection.json -e postman/Otel_Yerel.postman_environment.json --env-var "sifre=<parola>"`
+
 Örnek hesaplar (örnek veri yüklendikten sonra; parolayı siz belirlersiniz, repoya yazılmaz):
 ```powershell
 cd backend
