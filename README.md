@@ -100,6 +100,15 @@ cd backend
 ..\.venv\Scripts\python -m pytest
 ```
 
+### 4b. Uçtan uca (E2E) tarayıcı testleri
+Gerçek bir tarayıcıda (başsız Edge veya Chrome) kullanıcı gibi form doldurup düğmelere basarak üç rolün ekranlarını sınar:
+check-in, ek hizmet, check-out, rezervasyon/iptal, CRUD, rapor grafiği, sezon çakışması ve bir **XSS denemesi**.
+Konsol hataları ve Content-Security-Policy ihlalleri de raporlanır. Ek paket gerekmez (Node.js 22+ yeterli).
+```powershell
+powershell -ExecutionPolicy Bypass -File e2e\calistir.ps1
+```
+Betik yalnızca `otel_db_test` veritabanını kullanır: temiz şema + örnek veri kurar, örnek hesapları **her seferinde rastgele bir parolayla** oluşturur, test sunucusunu **5001** portunda çalıştırır ve sonunda test veritabanını yeniden temizler. Asıl `otel_db`'ye dokunmaz.
+
 ### 5. Kimlik doğrulama ve örnek hesaplar
 Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekler. Token, giriş veya kayıt yanıtındaki `access_token` alanıdır.
 
