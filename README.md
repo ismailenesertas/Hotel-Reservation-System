@@ -109,6 +109,19 @@ Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekle
 | POST | `/api/auth/giris` | Herkes | `{"kullanici_adi", "sifre"}` → 200 + token |
 | GET | `/api/auth/ben` | Giriş yapmış | Token sahibinin hesap bilgisi |
 
+### 6. API uç noktaları
+
+| Yöntem | Adres | Erişim | Veritabanı nesnesi |
+|---|---|---|---|
+| GET | `/api/oda-tipleri` | Herkes | `OdaTipi` |
+| GET | `/api/odalar/bos?giris=&cikis=[&oda_tipi_id=][&kisi_sayisi=]` | Herkes | `sp_bos_odalar` (PROCEDURE, refcursor) |
+| POST | `/api/rezervasyonlar` | misafir | INSERT → çakışma (trigger 005) **409**, kapasite (trigger 006) **400** |
+| GET | `/api/rezervasyonlar/benim` | misafir | Kendi rezervasyonları + tahmini tutar (`fn_oda_tutari`) |
+| POST | `/api/rezervasyonlar/<id>/iptal` | misafir | Yalnızca kendi, check-in yapılmamış, tarihi geçmemiş rezervasyon |
+| GET | `/api/konaklamalar/benim` | misafir | Konaklamalar + tutar dökümü (`sp_konaklama_tutari`) |
+
+Hatalar her zaman `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
+
 Örnek hesaplar (örnek veri yüklendikten sonra; parolayı siz belirlersiniz, repoya yazılmaz):
 ```powershell
 cd backend
