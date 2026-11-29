@@ -10,6 +10,14 @@ def create_app():
     # Eksik gizli ayar varsa ConfigError ile burada durur
     app.config.update(load_config())
 
+    # JSON: tarihler ISO 8601, para değerleri sayı
+    from app.utils.json_saglayici import OtelJSONSaglayici
+    app.json = OtelJSONSaglayici(app)
+
+    # JWT kimlik doğrulama (token hataları da JSON döner)
+    from app.utils.yetki import jwt_ayarla
+    jwt_ayarla(app)
+
     # Tüm hatalar {"hata": {"kod", "mesaj"}} JSON biçiminde döner
     from app.errors import hata_yakalayicilari_kaydet
     hata_yakalayicilari_kaydet(app)

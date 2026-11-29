@@ -6,6 +6,7 @@ koddaki varsayılanı YOKTUR: eksikse uygulama açık bir hata mesajıyla durur
 (fail-fast). Böylece yanlış/eksik yapılandırma sessizce gözden kaçmaz.
 """
 import os
+from datetime import timedelta
 
 # Değeri mutlaka .env'de verilmesi gereken gizli ayarlar
 REQUIRED_SECRETS = ("SECRET_KEY", "JWT_SECRET_KEY", "DB_PASS")
@@ -27,6 +28,8 @@ def load_config():
     return {
         "SECRET_KEY": os.getenv("SECRET_KEY"),
         "JWT_SECRET_KEY": os.getenv("JWT_SECRET_KEY"),
+        # Token geçerlilik süresi (saat); süre dolunca kullanıcı tekrar giriş yapar
+        "JWT_ACCESS_TOKEN_EXPIRES": timedelta(hours=int(os.getenv("JWT_SURE_SAAT", "8"))),
         # Gizli olmayan bağlantı ayarları için güvenli varsayılanlar
         # 127.0.0.1: Windows'ta "localhost" önce IPv6'ya (::1) çözülür; Docker portu
         # yalnızca IPv4'e açık olduğu için her bağlantı ~2 sn gecikirdi.

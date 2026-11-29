@@ -57,6 +57,26 @@ def client(app, db):
 
 
 @pytest.fixture
+def token_baslik(app):
+    """
+    Belirli bir rol için geçerli JWT üretip Authorization başlığını döndürür.
+    Örnek: client.get(url, headers=token_baslik("yonetici", personel_id=1))
+    """
+    from flask_jwt_extended import create_access_token
+
+    def _olustur(rol, kullanici_id=1, misafir_id=None, personel_id=None, **secenekler):
+        with app.app_context():
+            token = create_access_token(
+                identity=str(kullanici_id),
+                additional_claims={"rol": rol, "misafir_id": misafir_id, "personel_id": personel_id},
+                **secenekler,
+            )
+        return {"Authorization": f"Bearer {token}"}
+
+    return _olustur
+
+
+@pytest.fixture
 def cur(db):
     """Testin kendisinin veri hazırlamak / kontrol etmek için kullandığı cursor."""
     from psycopg2.extras import RealDictCursor
@@ -74,8 +94,19 @@ def _test_rotalari_ekle(app):
 
     from app.errors import ApiHatasi
     from app.utils.db import transaction
+    from app.utils.yetki import aktif_kullanici, rol_gerekli
 
     bp = Blueprint("test_yardimci", __name__, url_prefix="/_test")
+
+    @bp.get("/sadece-yonetici")
+    @rol_gerekli("yonetici")
+    def sadece_yonetici():
+        return {"kullanici": aktif_kullanici()}
+
+    @bp.get("/personel")
+    @rol_gerekli("resepsiyon", "yonetici")
+    def personel():
+        return {"ok": True}
 
     @bp.post("/sql")
     def sql_calistir():
