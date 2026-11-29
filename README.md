@@ -107,6 +107,8 @@ Konsol hataları ve Content-Security-Policy ihlalleri de raporlanır. Ek paket g
 ```powershell
 powershell -ExecutionPolicy Bypass -File e2e\calistir.ps1
 ```
+Rapor için ekran görüntülerini (`docs/ekran_goruntuleri/`) yeniden almak: `powershell -ExecutionPolicy Bypass -File e2e\calistir.ps1 -EkranGoruntuleri`
+
 Betik yalnızca `otel_db_test` veritabanını kullanır: temiz şema + örnek veri kurar, örnek hesapları **her seferinde rastgele bir parolayla** oluşturur, test sunucusunu **5001** portunda çalıştırır ve sonunda test veritabanını yeniden temizler. Asıl `otel_db`'ye dokunmaz.
 
 ### 5. Kimlik doğrulama ve örnek hesaplar
@@ -184,6 +186,7 @@ Bootstrap 5.3.9 ve Chart.js 4.6.2 projeye dahildir ([`backend/app/static/vendor/
 
 ## 📚 Dokümantasyon
 
+- **[Proje raporu](docs/proje_raporu.md)** — mimari, veritabanı nesneleri, test senaryoları, ekran görüntüleri, şartname karşılama tablosu
 - [ER diyagramı, ilişkiler ve 3NF açıklaması](docs/er_diyagrami.md)
 - [İndeks performans karşılaştırması (EXPLAIN ANALYZE)](docs/indeks_performans.md)
 
