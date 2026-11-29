@@ -6,7 +6,7 @@
  * Tarayıcı konsolundaki hatalar ve Content-Security-Policy ihlalleri toplanır.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as bekle } from 'node:timers/promises';
@@ -27,7 +27,7 @@ export async function tarayiciAc({ taban, port = 9333 }) {
   if (!yol) throw new Error('Edge veya Chrome bulunamadı (E2E_TARAYICI ortam değişkeniyle yol verebilirsiniz)');
 
   const profil = mkdtempSync(join(tmpdir(), 'otel-e2e-'));
-  const surec = spawn(yol, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  const surec = spawn(yol, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--lang=tr-TR',
     `--remote-debugging-port=${port}`, `--user-data-dir=${profil}`, 'about:blank'], { stdio: 'ignore' });
 
   let hedef;
@@ -126,6 +126,24 @@ export async function tarayiciAc({ taban, port = 9333 }) {
     console.log(`${basarili ? 'GEÇTİ    ' : 'BAŞARISIZ'}  ${ad}${ayrinti ? '  ->  ' + ayrinti : ''}`);
   }
 
+  /**
+   * Sayfanın PNG ekran görüntüsünü kaydeder: genişlik sabit, yükseklik içerik kadar (en fazla
+   * enFazlaYukseklik). Pencere içerik boyuna büyütülüp öyle çekilir; görünür alanın dışını
+   * yakalama yöntemi (captureBeyondViewport) başsız tarayıcıda tekrarlanan parçalar üretebiliyor.
+   */
+  async function ekranGoruntusu(dosya, genislik = 1366, enFazlaYukseklik = 2000) {
+    const boyut = (height) => gonder('Emulation.setDeviceMetricsOverride',
+      { width: genislik, height, deviceScaleFactor: 1, mobile: false });
+    await boyut(900);
+    await bekle(300);
+    const yukseklik = Math.min(await degerlendir('Math.ceil(document.documentElement.scrollHeight)'), enFazlaYukseklik);
+    await boyut(Math.max(yukseklik, 900));
+    await bekle(500);
+    const y = await gonder('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(dosya, Buffer.from(y.result.data, 'base64'));
+    await boyut(900);
+  }
+
   async function kapat() {
     try { ws.close(); } catch { /* zaten kapalı */ }
     surec.kill();
@@ -137,5 +155,5 @@ export async function tarayiciAc({ taban, port = 9333 }) {
   await gonder('Runtime.enable');
   await gonder('Log.enable');
 
-  return { git, degerlendir, kosul, girisYap, cikisYap, kontrol, kapat, sonuclar, sorunlar, bekle };
+  return { git, degerlendir, kosul, girisYap, cikisYap, kontrol, ekranGoruntusu, kapat, sonuclar, sorunlar, bekle };
 }

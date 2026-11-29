@@ -13,9 +13,15 @@
   Gereksinimler: Docker (otel_postgres_db çalışıyor), Node.js 22+, Edge veya Chrome,
   .venv içinde requirements.txt kurulu, backend/.env dolu.
 
+.PARAMETER EkranGoruntuleri
+  Testler yerine rapor için ekran görüntülerini alır (docs/ekran_goruntuleri/*.png).
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File e2e\calistir.ps1
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File e2e\calistir.ps1 -EkranGoruntuleri
 #>
+param([switch]$EkranGoruntuleri)
 $ErrorActionPreference = 'Stop'
 
 $Kok = Split-Path -Parent $PSScriptRoot
@@ -96,10 +102,16 @@ try {
     }
     if (-not $hazir) { throw 'Test sunucusu başlamadı' }
 
-    Write-Adim 'Senaryolar'
     $env:E2E_TABAN = "http://127.0.0.1:$Port"
     $env:E2E_SIFRE = $Sifre
-    node (Join-Path $PSScriptRoot 'calistir.mjs')
+    if ($EkranGoruntuleri) {
+        Write-Adim 'Ekran görüntüleri'
+        node (Join-Path $PSScriptRoot 'ekran_goruntuleri.mjs')
+    }
+    else {
+        Write-Adim 'Senaryolar'
+        node (Join-Path $PSScriptRoot 'calistir.mjs')
+    }
     $Sonuc = $LASTEXITCODE
 }
 catch {
@@ -122,6 +134,7 @@ finally {
     foreach ($d in $Degiskenler) { [Environment]::SetEnvironmentVariable($d, $EskiDegerler[$d], 'Process') }
 }
 
-if ($Sonuc -eq 0) { Write-Host "`nE2E TESTLERİ GEÇTİ" -ForegroundColor Green }
-else { Write-Host "`nE2E TESTLERİNDE HATA VAR (çıkış kodu $Sonuc)" -ForegroundColor Red }
+$Is = if ($EkranGoruntuleri) { 'EKRAN GÖRÜNTÜLERİ' } else { 'E2E TESTLERİ' }
+if ($Sonuc -eq 0) { Write-Host "`n$Is TAMAMLANDI" -ForegroundColor Green }
+else { Write-Host "`n$Is BAŞARISIZ (çıkış kodu $Sonuc)" -ForegroundColor Red }
 exit $Sonuc
