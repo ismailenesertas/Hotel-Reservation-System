@@ -76,6 +76,20 @@ def test_prosedur_gecersiz_parametre_400(client):
     assert r.get_json()["hata"]["kod"] == "gecersiz_parametre"
 
 
+def test_55000_is_kurali_hatasi_503_degil_409(client):
+    """psycopg2 55000'i OperationalError sınıfına koyar; bağlantı hatası (503) sanılmamalı."""
+    r = _sql(client, """DO $$ BEGIN RAISE EXCEPTION 'Zaten yapılmış'
+                        USING ERRCODE = 'object_not_in_prerequisite_state'; END $$""")
+    assert r.status_code == 409
+    assert r.get_json()["hata"] == {"kod": "gecersiz_durum", "mesaj": "Zaten yapılmış"}
+
+
+def test_kodu_olmayan_bilinmeyen_veritabani_hatasi_500(client):
+    r = _sql(client, "SELECT * FROM boyle_bir_tablo_yok")   # 42P01: eşleme tablosunda yok
+    assert r.status_code == 500
+    assert r.get_json()["hata"]["kod"] == "sunucu_hatasi"
+
+
 def test_hatali_istekte_veri_degismez(client, cur, ornek_veri):
     """Reddedilen istek transaction'ı geri alır: aynı SQL içindeki ilk komut da kalıcı olmaz."""
     r = _sql(client, """UPDATE Oda SET kat = 9 WHERE id = 99001;

@@ -51,6 +51,8 @@ KISIT_MESAJLARI = {
     "ekhizmet_hizmet_adi_key": "Bu ek hizmet adı zaten var",
     "konaklama_rezervasyon_id_key": "Bu rezervasyon için check-in zaten yapılmış",
     "rezervasyon_oda_id_fkey": "Böyle bir oda yok",
+    "konaklamahizmeti_hizmet_id_fkey": "Böyle bir ek hizmet yok",
+    "odeme_odeme_turu_check": "Ödeme türü 'nakit' veya 'kart' olmalı",
 }
 
 
@@ -91,15 +93,18 @@ def hata_yaniti(e):
         kod, mesaj = bilinen.get(e.code, ("http_hatasi", e.description))
         return {"hata": {"kod": kod, "mesaj": mesaj}}, e.code
 
-    if isinstance(e, psycopg2.OperationalError):
-        current_app.logger.error("Veritabanına erişilemedi: %s", e)
-        return {"hata": {"kod": "veritabani_erisilemez", "mesaj": "Veritabanına şu anda erişilemiyor"}}, 503
-
+    # Önce SQLSTATE: psycopg2 bazı iş kuralı hatalarını da (ör. 55000) OperationalError
+    # sınıfına koyar; bu yüzden sınıfa değil koda bakmak gerekir.
     if isinstance(e, psycopg2.Error) and e.pgcode in PG_HATA_ESLEME:
         durum, kod = PG_HATA_ESLEME[e.pgcode]
         if e.pgcode == "23503" and "still referenced" in (e.diag.message_detail or ""):
             durum, kod = 409, "kayit_kullaniliyor"
         return {"hata": {"kod": kod, "mesaj": _pg_mesaji(e)}}, durum
+
+    # Kodu olmayan OperationalError: bağlantı kurulamadı / koptu
+    if isinstance(e, psycopg2.OperationalError) and e.pgcode is None:
+        current_app.logger.error("Veritabanına erişilemedi: %s", e)
+        return {"hata": {"kod": "veritabani_erisilemez", "mesaj": "Veritabanına şu anda erişilemiyor"}}, 503
 
     # Beklenmeyen hata: ayrıntı yalnızca logda
     current_app.logger.exception("Beklenmeyen hata")
