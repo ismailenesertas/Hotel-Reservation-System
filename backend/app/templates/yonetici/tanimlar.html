@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div data-icerik>
+  <ul class="nav nav-tabs mb-3" id="sekmeler" role="tablist"></ul>
+
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <p class="text-muted small mb-0" id="kaynakAciklamasi"></p>
+    <button type="button" class="btn btn-primary btn-sm" id="yeniDugmesi">+ Yeni</button>
+  </div>
+
+  <div class="card kart-golge">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light"><tr id="tabloBasligi"></tr></thead>
+        <tbody id="tabloGovdesi"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Ekle / düzenle penceresi (alanlar seçilen kaynağa göre JS ile oluşturulur) -->
+<div class="modal fade" id="kayitPenceresi" tabindex="-1" aria-labelledby="pencereBasligi" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="kayitFormu" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="pencereBasligi">Kayıt</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <div class="modal-body">
+        <div id="pencereHatasi"></div>
+        <div id="formAlanlari"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
