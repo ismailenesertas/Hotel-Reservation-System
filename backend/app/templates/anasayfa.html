@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div class="card kart-golge mb-4">
+  <div class="card-body">
+    <form id="aramaFormu" class="row g-3 align-items-end" novalidate>
+      <div class="col-sm-6 col-lg-3">
+        <label for="giris" class="form-label">Giriş tarihi</label>
+        <input type="date" class="form-control" id="giris" name="giris" required>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="cikis" class="form-label">Çıkış tarihi</label>
+        <input type="date" class="form-control" id="cikis" name="cikis" required>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="oda_tipi_id" class="form-label">Oda tipi</label>
+        <select class="form-select" id="oda_tipi_id" name="oda_tipi_id">
+          <option value="">Tümü</option>
+        </select>
+      </div>
+      <div class="col-sm-3 col-lg-1">
+        <label for="kisi_sayisi" class="form-label">Kişi</label>
+        <input type="number" class="form-control" id="kisi_sayisi" name="kisi_sayisi" min="1" max="20" value="2" required>
+      </div>
+      <div class="col-sm-3 col-lg-2">
+        <button type="submit" class="btn btn-primary w-100">Boş oda ara</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<p class="text-muted small" id="aramaOzeti"></p>
+<div class="row g-3" id="sonuclar"></div>
+{% endblock %}
