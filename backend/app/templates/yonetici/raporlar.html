@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div data-icerik>
+  <form id="donemFormu" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+      <label for="yil" class="form-label small">Yıl</label>
+      <input type="number" class="form-control" id="yil" name="yil" min="2000" max="2100" required>
+    </div>
+    <div class="col-auto">
+      <label for="ay" class="form-label small">Ay</label>
+      <select class="form-select" id="ay" name="ay"></select>
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary">Göster</button>
+    </div>
+  </form>
+
+  <h2 class="h5 mb-3" id="aylikBaslik">Aylık rapor</h2>
+  <p class="text-muted small">Değerler <code>sp_aylik_rapor</code> saklı yordamından gelir. Doluluk: iptal edilmemiş
+    rezervasyonların o aya düşen geceleri / (oda sayısı × ayın gün sayısı). Gelir: o ay alınan ödemeler.</p>
+  <div class="row g-3 mb-4" id="ozetKartlari"></div>
+
+  <div class="card kart-golge">
+    <div class="card-header fw-semibold" id="grafikBaslik">Yıllık doluluk ve gelir</div>
+    <div class="card-body">
+      <canvas id="yillikGrafik" height="110" role="img" aria-label="12 aylık doluluk oranı ve gelir grafiği"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block ek_betikler %}
+<script src="{{ url_for('static', filename='vendor/chartjs-4.6.2/chart.umd.min.js') }}"></script>
+{% endblock %}
