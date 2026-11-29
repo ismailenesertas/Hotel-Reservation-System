@@ -14,6 +14,8 @@ SELECT pg_temp.esit_bekle('En az 50 misafir',     $q$SELECT (count(*) >= 50)::te
 SELECT pg_temp.esit_bekle('En az 200 rezervasyon', $q$SELECT (count(*) >= 200)::text FROM Rezervasyon$q$, 'true');
 
 -- İş kuralları veride korunuyor
+SELECT pg_temp.esit_bekle('Bütün kimlik numaraları geçerli (TC algoritması / pasaport biçimi)',
+    $q$SELECT count(*)::text FROM Misafir WHERE NOT fn_kimlik_no_gecerli(tc_pasaport_no)$q$, '0');
 SELECT pg_temp.esit_bekle('Aynı odada çakışan aktif rezervasyon yok',
     $q$SELECT count(*)::text FROM Rezervasyon a JOIN Rezervasyon b
          ON a.oda_id = b.oda_id AND a.id < b.id

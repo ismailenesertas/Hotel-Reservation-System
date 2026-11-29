@@ -84,7 +84,19 @@ INSERT INTO EkHizmet (hizmet_adi, birim_fiyat) VALUES
 
 -- -----------------------------------------------------------------------------
 -- 50 misafir (ad/soyad listelerinden üretilir; iletişim bilgileri sahte)
+-- Kimlik no: 9 haneli tabandan TC algoritmasıyla hesaplanan, biçimce GEÇERLİ ama
+-- gerçek kişilere ait olmayan numaralar (migration 018 kısıtını sağlar).
 -- -----------------------------------------------------------------------------
+CREATE FUNCTION pg_temp.tc_uret(taban BIGINT) RETURNS TEXT LANGUAGE plpgsql AS $$
+DECLARE
+    h    INT[] := ARRAY(SELECT substr(taban::text, i, 1)::int FROM generate_series(1, 9) AS i);
+    tek  INT := h[1] + h[3] + h[5] + h[7] + h[9];
+    cift INT := h[2] + h[4] + h[6] + h[8];
+    on_  INT := (((tek * 7 - cift) % 10) + 10) % 10;
+BEGIN
+    RETURN taban::text || on_ || ((tek + cift + on_) % 10);
+END $$;
+
 INSERT INTO Misafir (ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi)
 SELECT
     (ARRAY['Ahmet','Ayşe','Mehmet','Fatma','Mustafa','Zeynep','Ali','Emine','Hüseyin','Hatice',
@@ -92,7 +104,7 @@ SELECT
            'Kerem','Ece','Onur','Derya','Serkan'])[1 + (i - 1) % 25],
     (ARRAY['Yıldız','Öztürk','Aydın','Özdemir','Arslan','Doğan','Kılıç','Aslan','Çetin','Kara',
            'Koç','Kurt','Özkan','Şimşek','Polat','Erdoğan','Güneş','Tekin','Acar','Bulut'])[1 + (i * 7) % 20],
-    (10000000000 + i * 7919)::text,                       -- 11 haneli sahte kimlik no
+    pg_temp.tc_uret(100000000 + i * 7919),                -- geçerli biçimde 11 haneli TC
     '0532' || lpad(i::text, 7, '0'),
     'misafir' || lpad(i::text, 2, '0') || '@example.com',
     DATE '1960-01-01' + floor(random() * 15000)::int

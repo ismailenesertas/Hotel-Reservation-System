@@ -24,5 +24,6 @@
 \ir migrations/015_sp_aylik_rapor.sql
 \ir migrations/016_sp_checkout.sql
 \ir migrations/017_tekrarlanan_indeksleri_kaldir.sql
+\ir migrations/018_kimlik_no_dogrulama.sql
 
 \echo 'TÜM MIGRATIONLAR UYGULANDI'

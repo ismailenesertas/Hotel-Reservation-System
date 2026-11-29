@@ -46,7 +46,7 @@ def test_kullanici_id_islem_loguna_yazilir(app, db, cur):
     cur.execute("INSERT INTO Oda (oda_no, kat, oda_tipi_id) VALUES ('PY-1', 1, %s) RETURNING id", (tip_id,))
     oda_id = cur.fetchone()["id"]
     cur.execute("""INSERT INTO Misafir (ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi)
-                   VALUES ('Py', 'Test', 'PY1', '1', 'py1@example.com', '1990-01-01') RETURNING id""")
+                   VALUES ('Py', 'Test', 'PY000001', '1', 'py1@example.com', '1990-01-01') RETURNING id""")
     misafir_id = cur.fetchone()["id"]
 
     with app.app_context():

@@ -35,9 +35,17 @@ def test_kapasite_asimi_400(client, ornek_veri):
 
 def test_tekrarlanan_eposta_409(client, ornek_veri):
     r = _sql(client, """INSERT INTO Misafir (ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi)
-                        VALUES ('A', 'B', 'PY-X', '1', 'py99001@example.com', '1990-01-01')""")
+                        VALUES ('A', 'B', 'PYX000001', '1', 'py99001@example.com', '1990-01-01')""")
     assert r.status_code == 409
     assert r.get_json()["hata"] == {"kod": "kayit_zaten_var", "mesaj": "Bu e-posta adresi zaten kayıtlı"}
+
+
+def test_veritabani_kimlik_no_kisiti_400(client):
+    """API doğrulaması atlansa bile veritabanındaki CHECK kısıtı geçersiz TC'yi reddeder."""
+    r = _sql(client, """INSERT INTO Misafir (ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi)
+                        VALUES ('A', 'B', '11111111111', '1', 'kimlik@example.com', '1990-01-01')""")
+    assert r.status_code == 400
+    assert r.get_json()["hata"] == {"kod": "kural_ihlali", "mesaj": "Geçersiz TC kimlik veya pasaport numarası"}
 
 
 def test_not_null_eksik_alan_adini_bildirir(client, ornek_veri):

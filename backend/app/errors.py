@@ -56,6 +56,7 @@ KISIT_MESAJLARI = {
     "oda_oda_tipi_id_fkey": "Böyle bir oda tipi yok",
     "sezonfiyati_oda_tipi_id_fkey": "Böyle bir oda tipi yok",
     "odeme_odeme_turu_check": "Ödeme türü 'nakit' veya 'kart' olmalı",
+    "chk_misafir_kimlik_no": "Geçersiz TC kimlik veya pasaport numarası",
 }
 
 # Silmede: kayıt başka kayıtlarca kullanılıyor (ON DELETE RESTRICT). Aynı yabancı
