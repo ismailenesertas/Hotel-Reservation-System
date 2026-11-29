@@ -17,6 +17,11 @@ SAYFALAR = {
     "/kayit": ("kayit.html", "Kayıt Ol", "kayit.js", None),
     "/misafir/rezervasyonlarim": ("misafir/rezervasyonlarim.html", "Rezervasyonlarım", "rezervasyonlarim.js", "misafir"),
     "/misafir/konaklamalarim": ("misafir/konaklamalarim.html", "Konaklamalarım", "konaklamalarim.js", "misafir"),
+    "/resepsiyon": ("resepsiyon/gunluk.html", "Günlük İşlemler", "resepsiyon_gunluk.js", "resepsiyon yonetici"),
+    "/resepsiyon/odalar": ("resepsiyon/odalar.html", "Oda Durumu", "oda_durumu.js", "resepsiyon yonetici"),
+    "/resepsiyon/konaklamalar": ("resepsiyon/konaklamalar.html", "Otelde Kalanlar", "otelde_kalanlar.js",
+                                 "resepsiyon yonetici"),
+    "/resepsiyon/hesap": ("resepsiyon/hesap.html", "Konaklama Hesabı", "hesap.js", "resepsiyon yonetici"),
 }
 
 
