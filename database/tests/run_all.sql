@@ -18,5 +18,10 @@
 \ir 009_islem_log_test.sql
 \ir 010_view_bugun_giris_cikis_test.sql
 \ir 011_view_oda_durumu_test.sql
+\ir 012_fn_oda_tutari_test.sql
+\ir 013_sp_konaklama_tutari_test.sql
+\ir 014_sp_bos_odalar_test.sql
+\ir 015_sp_aylik_rapor_test.sql
+\ir 016_sp_checkout_test.sql
 
 \echo '=== TÜM VERİTABANI TESTLERİ GEÇTİ ==='

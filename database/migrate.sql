@@ -18,5 +18,10 @@
 \ir migrations/009_islem_log_trigger.sql
 \ir migrations/010_view_bugun_giris_cikis.sql
 \ir migrations/011_view_oda_durumu.sql
+\ir migrations/012_fn_oda_tutari.sql
+\ir migrations/013_sp_konaklama_tutari.sql
+\ir migrations/014_sp_bos_odalar.sql
+\ir migrations/015_sp_aylik_rapor.sql
+\ir migrations/016_sp_checkout.sql
 
 \echo 'TÜM MIGRATIONLAR UYGULANDI'
