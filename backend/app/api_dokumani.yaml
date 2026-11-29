@@ -321,6 +321,19 @@ paths:
             application/json:
               schema: {type: array, items: {$ref: "#/components/schemas/EkHizmet"}}
 
+  /api/resepsiyon/konaklamalar:
+    get:
+      tags: [Resepsiyon]
+      summary: Otelde kalanlar (açık konaklamalar), çıkış tarihine göre
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/KonaklamaOzeti"}}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+
   /api/resepsiyon/konaklamalar/{konaklama_id}/hizmetler:
     post:
       tags: [Resepsiyon]
@@ -351,13 +364,14 @@ paths:
       parameters: [{$ref: "#/components/parameters/KonaklamaId"}]
       responses:
         "200":
-          description: Tutar ve hizmet kalemleri
+          description: Konaklama özeti, tutar ve hizmet kalemleri
           content:
             application/json:
               schema:
                 type: object
                 properties:
                   konaklama_id: {type: integer}
+                  konaklama: {$ref: "#/components/schemas/KonaklamaOzeti"}
                   tutar: {$ref: "#/components/schemas/Tutar"}
                   hizmetler: {type: array, items: {type: object}}
         "404": {$ref: "#/components/responses/Bulunamadi"}
@@ -661,6 +675,21 @@ components:
         gercek_giris_zamani: {type: string, format: date-time}
         gercek_cikis_zamani: {type: string, format: date-time, nullable: true}
         islemi_yapan_personel_id: {type: integer}
+        durum: {type: string, enum: [devam_ediyor, tamamlandi]}
+    KonaklamaOzeti:
+      type: object
+      properties:
+        konaklama_id: {type: integer}
+        rezervasyon_id: {type: integer}
+        oda_no: {type: string}
+        oda_tipi: {type: string}
+        misafir_adi: {type: string}
+        telefon: {type: string}
+        giris_tarihi: {type: string, format: date}
+        cikis_tarihi: {type: string, format: date}
+        kisi_sayisi: {type: integer}
+        gercek_giris_zamani: {type: string, format: date-time}
+        gercek_cikis_zamani: {type: string, format: date-time, nullable: true}
         durum: {type: string, enum: [devam_ediyor, tamamlandi]}
     Tutar:
       type: object

@@ -7,6 +7,7 @@ GET  /api/resepsiyon/rezervasyonlar[?durum=..]         : yaklaşan rezervasyonla
 POST /api/resepsiyon/rezervasyonlar/<id>/onayla        : beklemede -> onayli
 POST /api/resepsiyon/rezervasyonlar/<id>/check-in      : konaklama başlat (trigger 007: oda dolu)
 GET  /api/resepsiyon/ek-hizmetler                      : hizmet listesi
+GET  /api/resepsiyon/konaklamalar                      : otelde kalanlar (açık konaklamalar)
 POST /api/resepsiyon/konaklamalar/<id>/hizmetler       : hesaba ek hizmet yaz
 GET  /api/resepsiyon/konaklamalar/<id>/tutar           : sp_konaklama_tutari + hizmet kalemleri
 POST /api/resepsiyon/konaklamalar/<id>/check-out       : sp_checkout (TRANSACTION)
@@ -65,6 +66,12 @@ def check_in(rezervasyon_id):
 @rol_gerekli(*PERSONEL)
 def ek_hizmetler():
     return jsonify([h.sozluk() for h in servis.ek_hizmetler()]), 200
+
+
+@resepsiyon_bp.get("/konaklamalar")
+@rol_gerekli(*PERSONEL)
+def acik_konaklamalar():
+    return jsonify(servis.acik_konaklamalar()), 200
 
 
 @resepsiyon_bp.post("/konaklamalar/<int:konaklama_id>/hizmetler")

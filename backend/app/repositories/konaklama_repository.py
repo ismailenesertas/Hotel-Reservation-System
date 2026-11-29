@@ -14,6 +14,31 @@ def ekle(cur, rezervasyon_id, personel_id):
     return Konaklama.satirdan(cur.fetchone())
 
 
+_OZET_SORGUSU = """
+    SELECT k.id AS konaklama_id, r.id AS rezervasyon_id, o.oda_no, ot.tip_adi AS oda_tipi,
+           m.ad || ' ' || m.soyad AS misafir_adi, m.telefon,
+           r.giris_tarihi, r.cikis_tarihi, r.kisi_sayisi,
+           k.gercek_giris_zamani, k.gercek_cikis_zamani,
+           CASE WHEN k.gercek_cikis_zamani IS NULL THEN 'devam_ediyor' ELSE 'tamamlandi' END AS durum
+      FROM Konaklama k
+      JOIN Rezervasyon r ON r.id = k.rezervasyon_id
+      JOIN Misafir m     ON m.id = r.misafir_id
+      JOIN Oda o         ON o.id = r.oda_id
+      JOIN OdaTipi ot    ON ot.id = o.oda_tipi_id
+"""
+
+
+def acik_konaklamalar(cur):
+    """Şu an otelde kalanlar (check-in yapılmış, check-out yapılmamış), çıkış tarihine göre."""
+    cur.execute(_OZET_SORGUSU + " WHERE k.gercek_cikis_zamani IS NULL ORDER BY r.cikis_tarihi, o.oda_no")
+    return cur.fetchall()
+
+
+def ozet(cur, konaklama_id):
+    cur.execute(_OZET_SORGUSU + " WHERE k.id = %s", (konaklama_id,))
+    return cur.fetchone()
+
+
 def kilitle(cur, konaklama_id):
     cur.execute(f"SELECT {_SUTUNLAR} FROM Konaklama WHERE id = %s FOR UPDATE", (konaklama_id,))
     satir = cur.fetchone()

@@ -46,6 +46,11 @@ def ek_hizmetler():
         return ek_hizmet_repository.tumu(cur)
 
 
+def acik_konaklamalar():
+    with transaction() as cur:
+        return konaklama_repository.acik_konaklamalar(cur)
+
+
 # --------------------------------------------------------------------- işlemler
 
 def onayla(kullanici, rezervasyon_id):
@@ -101,11 +106,15 @@ def hizmet_ekle(kullanici, konaklama_id, hizmet_id, adet):
 
 
 def hesap_dokumu(konaklama_id):
-    """sp_konaklama_tutari (konaklama yoksa prosedürün P0002 hatası -> 404) + hizmet kalemleri."""
+    """
+    Konaklama özeti + sp_konaklama_tutari (konaklama yoksa prosedürün P0002 hatası -> 404)
+    + hizmet kalemleri.
+    """
     with transaction() as cur:
         tutar = konaklama_repository.tutar(cur, konaklama_id)
         hizmetler = konaklama_repository.hizmetler(cur, konaklama_id)
-    return {"konaklama_id": konaklama_id, "tutar": tutar, "hizmetler": hizmetler}
+        ozet = konaklama_repository.ozet(cur, konaklama_id)
+    return {"konaklama_id": konaklama_id, "konaklama": ozet, "tutar": tutar, "hizmetler": hizmetler}
 
 
 def check_out(kullanici, konaklama_id, odeme_turu):

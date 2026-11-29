@@ -144,6 +144,26 @@ def test_ek_hizmet_ve_tutar_sp_konaklama_tutari(client, cur, otel, otelde_misafi
     assert [(h["hizmet_adi"], h["tutar"]) for h in r.get_json()["hizmetler"]] == [("py_spa", 1800.0)]
 
 
+def test_otelde_kalanlar_listesi(client, cur, otel, otelde_misafir):
+    # Check-out yapılmış konaklama listede olmamalı
+    rez = _rezervasyon(cur, otel.mehmet, otel.oda101, -3, -1, durum="tamamlandi")
+    kapali = _konaklama(cur, otel, rez, gun_once=3)
+    cur.execute("UPDATE Konaklama SET gercek_cikis_zamani = now() - interval '1 day' WHERE id = %s", (kapali,))
+
+    r = client.get(API + "/konaklamalar", headers=otel.resepsiyon_baslik)
+    assert r.status_code == 200
+    py = [k for k in r.get_json() if k["oda_no"].startswith("PY-")]
+    assert [(k["konaklama_id"], k["oda_no"], k["misafir_adi"], k["durum"]) for k in py] == \
+        [(otelde_misafir, "PY-201", "Ayşe Py", "devam_ediyor")]
+    assert client.get(API + "/konaklamalar", headers=otel.ayse_baslik).status_code == 403
+
+
+def test_hesap_dokumunde_konaklama_ozeti(client, otel, otelde_misafir):
+    r = client.get(f"{API}/konaklamalar/{otelde_misafir}/tutar", headers=otel.resepsiyon_baslik)
+    ozet = r.get_json()["konaklama"]
+    assert (ozet["oda_no"], ozet["misafir_adi"], ozet["kisi_sayisi"], ozet["durum"]) == ("PY-201", "Ayşe Py", 2, "devam_ediyor")
+
+
 @pytest.mark.parametrize("govde,beklenen", [
     ({"hizmet_id": 123456789}, "Böyle bir ek hizmet yok"),
     ({"hizmet_id": 1, "adet": 0}, "'adet'"),
