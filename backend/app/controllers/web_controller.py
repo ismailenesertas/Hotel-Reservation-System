@@ -22,6 +22,8 @@ SAYFALAR = {
     "/resepsiyon/konaklamalar": ("resepsiyon/konaklamalar.html", "Otelde Kalanlar", "otelde_kalanlar.js",
                                  "resepsiyon yonetici"),
     "/resepsiyon/hesap": ("resepsiyon/hesap.html", "Konaklama Hesabı", "hesap.js", "resepsiyon yonetici"),
+    "/yonetici": ("yonetici/raporlar.html", "Raporlar", "yonetici_raporlar.js", "yonetici"),
+    "/yonetici/tanimlar": ("yonetici/tanimlar.html", "Tanımlar", "yonetici_tanimlar.js", "yonetici"),
 }
 
 
