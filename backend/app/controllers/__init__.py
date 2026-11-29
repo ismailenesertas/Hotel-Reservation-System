@@ -13,6 +13,7 @@ def blueprintleri_kaydet(app):
     from app.controllers.oda_controller import oda_bp
     from app.controllers.resepsiyon_controller import resepsiyon_bp
     from app.controllers.saglik_controller import saglik_bp
+    from app.controllers.web_controller import web_bp
     from app.controllers.yonetici_controller import yonetici_bp
 
     app.register_blueprint(saglik_bp)
@@ -21,3 +22,4 @@ def blueprintleri_kaydet(app):
     app.register_blueprint(misafir_bp)      # rol: misafir
     app.register_blueprint(resepsiyon_bp)   # rol: resepsiyon, yonetici
     app.register_blueprint(yonetici_bp)     # rol: yonetici
+    app.register_blueprint(web_bp)          # HTML sayfaları (veri API'den gelir)
