@@ -152,6 +152,20 @@ cd backend
 ```
 Oluşan hesaplar: `yonetici`, `resepsiyon1`, `resepsiyon2`, `misafir01` … `misafir05`.
 
+### 8. Web arayüzü (Jinja2 + Bootstrap)
+Sunucu çalışırken `http://127.0.0.1:5000/` adresini açın.
+
+| Sayfa | Adres | Rol |
+|---|---|---|
+| Oda arama ve rezervasyon | `/` | Herkes (rezervasyon için misafir girişi) |
+| Giriş / Kayıt | `/giris`, `/kayit` | Herkes |
+| Rezervasyonlarım (iptal) | `/misafir/rezervasyonlarim` | misafir |
+| Konaklamalarım (tutar dökümü) | `/misafir/konaklamalarim` | misafir |
+
+Sayfaları Jinja2 çizer, veriyi sayfanın JavaScript'i REST API'den (JWT ile) alır; böylece ekran ile API aynı iş kurallarını kullanır.
+Güvenlik: veriler her zaman `textContent` ile yazılır (XSS'e karşı) ve sayfalar `Content-Security-Policy: default-src 'self'` ile korunur.
+Bootstrap 5.3.9 ve Chart.js 4.6.2 projeye dahildir ([`backend/app/static/vendor/`](backend/app/static/vendor/)); internet bağlantısı gerekmez.
+
 ## 📚 Dokümantasyon
 
 - [ER diyagramı, ilişkiler ve 3NF açıklaması](docs/er_diyagrami.md)
