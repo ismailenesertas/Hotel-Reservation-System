@@ -30,4 +30,8 @@ def create_app():
     from app.utils.swagger import swagger_ayarla
     swagger_ayarla(app)
 
+    # Güvenlik başlıkları (CSP, nosniff, clickjacking koruması)
+    from app.utils.guvenlik_basliklari import guvenlik_basliklarini_ayarla
+    guvenlik_basliklarini_ayarla(app)
+
     return app
