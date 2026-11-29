@@ -39,14 +39,14 @@ Tasarımın temel ilkesi: **iş kuralları veritabanındadır.** Sistemin en ön
 | | |
 |---|---|
 | Tablo | 13 (3NF) |
-| Migration | 17 |
+| Migration | 18 |
 | Trigger | 7 (şartnamedeki 3 zorunlu + 4 ek kural) |
-| Stored procedure | 4 (`CREATE PROCEDURE`) + 1 yardımcı fonksiyon |
+| Stored procedure | 4 (`CREATE PROCEDURE`) + 2 yardımcı fonksiyon |
 | View | 2 |
 | REST uç noktası | 32 adres, 47 işlem (GET/POST/PUT/DELETE) |
 | Web sayfası | 11 (3 rol) |
 | Örnek veri | 20 oda, 50 misafir, 595 rezervasyon |
-| Otomatik test | 173 SQL + 207 pytest + 29 uçtan uca tarayıcı + 63 Postman kontrolü |
+| Otomatik test | 189 SQL + 221 pytest + 29 uçtan uca tarayıcı + 63 Postman kontrolü |
 | Commit | 110'dan fazla, küçük ve konuya göre ayrılmış |
 
 ---
@@ -156,6 +156,7 @@ ERROR:  Rezervasyon çakışması: oda 18 için 2026-11-27 - 2026-11-29 tarihler
 | `sp_aylik_rapor(yil, ay, OUT oda_sayisi, OUT toplam_oda_gece, OUT dolu_oda_gece, OUT doluluk_orani, OUT rezervasyon_sayisi, OUT gelir)` | **SP 3** | Doluluk = iptal edilmemiş rezervasyonların o aya düşen geceleri / (oda × gün) |
 | `sp_checkout(konaklama_id, odeme_turu, INOUT alinan_odeme)` | **TRANSACTION** | Bkz. 4.4 |
 | `fn_oda_tutari(oda_tipi_id, giris, cikis)` | Yardımcı **FUNCTION** (SP sayılmaz) | Gece gece sezon fiyatı toplamı; SP 1 ve SP 2 ortak kullanır |
+| `fn_kimlik_no_gecerli(no)` | Yardımcı **FUNCTION** (SP sayılmaz) | TC algoritması / pasaport biçimi; `Misafir` tablosunun CHECK kısıtında kullanılır |
 
 Örnek çıktılar (örnek veri üzerinde):
 ```
@@ -289,9 +290,9 @@ Swagger dokümantasyonu: [10_swagger.png](ekran_goruntuleri/10_swagger.png)
 
 | Katman | Araç | Sayı | Ne doğrular | Çalıştırma |
 |---|---|---:|---|---|
-| Veritabanı | SQL (`database/tests/`) | **173** | Her kısıt, trigger, prosedür, view; her test `ROLLBACK` ile biter | `psql -f database/tests/run_all.sql` |
-| Örnek veri | SQL | 14 | Örnek verinin iş kurallarıyla tutarlılığı | `psql -f database/tests/seed_kontrol.sql` |
-| Backend | pytest (`backend/tests/`) | **207** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
+| Veritabanı | SQL (`database/tests/`) | **189** | Her kısıt, trigger, prosedür, view; her test `ROLLBACK` ile biter | `psql -f database/tests/run_all.sql` |
+| Örnek veri | SQL | 15 | Örnek verinin iş kurallarıyla tutarlılığı | `psql -f database/tests/seed_kontrol.sql` |
+| Backend | pytest (`backend/tests/`) | **221** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
 | Arayüz | Uçtan uca (başsız Edge, `e2e/`) | **29** | Üç rolün ekranları gerçek tarayıcıda; konsol ve CSP hataları | `e2e\calistir.ps1` |
 | API | Postman / newman | **63** kontrol, 50 istek | Uç noktalar ve video senaryosu | `npx newman run postman/...` |
 
@@ -324,6 +325,8 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | T19 | SQL enjeksiyonu denemesi | Metin olarak saklanır, çalışmaz | `test_crud_repository.py` | ✅ |
 | T20 | XSS: misafir adında `<img onerror=...>` | Resepsiyon ekranında düz metin, kod çalışmaz | E2E | ✅ |
 | T21 | İndeksli / indekssiz sorgu | İndeksli sorgu yüzlerce kat hızlı | `indeks_karsilastirma.sql` | ✅ |
+| T22 | Algoritmaya uymayan TC numarasıyla kayıt | 400 (API) ve CHECK ihlali (veritabanı) | `018_kimlik_no_test.sql`, `test_auth.py`, `test_hatalar.py` | ✅ |
+| T23 | Kayıt / profil yanıtında TC numarası | Maskelenmiş (`123******50`), veritabanında tam | `test_auth.py` | ✅ |
 
 ---
 
@@ -335,6 +338,7 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | Ağ | PostgreSQL portu yalnızca `127.0.0.1`'e açık; Flask varsayılan olarak `127.0.0.1` ve debug kapalı. |
 | SQL enjeksiyonu | Bütün sorgular parametreli (`%s`); dinamik tablo/sütun adları yalnızca sabit listelerden ve `psycopg2.sql.Identifier` ile. |
 | Parolalar | `scrypt` ile tuzlu hash; kullanıcı adının var olup olmadığı yanıt mesajından ve süresinden anlaşılmaz. |
+| TC kimlik / pasaport no | **Geçerlilik:** TC algoritması (11 hane, kontrol haneleri) veya pasaport biçimi; hem API'de hem veritabanında (`fn_kimlik_no_gecerli` + `CHECK`, migration 018). **Gizlilik (KVKK):** API yanıtlarında ve ekranlarda maskelenir (`123******50`); tam hali yalnızca veritabanında. |
 | Yetki | JWT + rol dekoratörü; sahiplik kontrolü sunucuda. Tarayıcıdaki kontrol yalnızca yönlendirme içindir. |
 | XSS | Veriler yalnızca `textContent` ile yazılır (`innerHTML` yasağı testle denetlenir) ve `Content-Security-Policy: default-src 'self'`. |
 | Diğer başlıklar | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` |
@@ -403,6 +407,6 @@ docker exec otel_postgres_db psql -U postgres -d otel_db -v ON_ERROR_STOP=1 -f /
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 cd backend
-..\.venv\Scripts\python -m scripts.ornek_kullanicilar     # örnek hesaplar (parola sorulur)
+..\.venv\Scripts\python -m scripts.ornek_kullanicilar     # örnek hesaplar (parola sorulur; ya da --sifre "...")
 ..\.venv\Scripts\python run.py                            # http://127.0.0.1:5000
 ```

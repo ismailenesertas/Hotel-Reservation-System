@@ -45,7 +45,7 @@ erDiagram
         int id PK
         varchar ad
         varchar soyad
-        varchar tc_pasaport_no UK
+        varchar tc_pasaport_no UK "CHECK: TC algoritması / pasaport"
         varchar telefon
         varchar eposta UK
         date dogum_tarihi
@@ -182,6 +182,7 @@ Kullanıcı ile rol arasındaki tutarlılık `chk_kullanici_iliski` kısıtıyla
 | PROCEDURE | `sp_aylik_rapor` | 015 | SP 3: doluluk ve gelir |
 | PROCEDURE | `sp_checkout` | 016 | TRANSACTION: check-out |
 | FUNCTION | `fn_oda_tutari` | 012 | Yardımcı (SP sayılmaz) |
+| FUNCTION | `fn_kimlik_no_gecerli` | 018 | Yardımcı (SP sayılmaz): kimlik no CHECK kısıtı |
 | VIEW | `vw_bugun_giris_cikis` | 010 | View 1 |
 | VIEW | `vw_oda_durumu` | 011 | View 2 |
 | INDEX | bkz. [indeks_performans.md](indeks_performans.md) | — | İndeksleme |

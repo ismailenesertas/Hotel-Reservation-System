@@ -162,6 +162,7 @@ Hatalar her zaman `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
 cd backend
 ..\.venv\Scripts\python -m scripts.ornek_kullanicilar
 ```
+Parola sorusu terminalinizde takılırsa (ör. Git Bash) parolayı doğrudan verin: `..\.venv\Scripts\python -m scripts.ornek_kullanicilar --sifre "<en az 8 karakter>"`
 Oluşan hesaplar: `yonetici`, `resepsiyon1`, `resepsiyon2`, `misafir01` … `misafir05`.
 
 ### 8. Web arayüzü (Jinja2 + Bootstrap)
