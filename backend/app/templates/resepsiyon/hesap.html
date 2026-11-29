@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div class="row g-4" data-icerik>
+  <div class="col-lg-7">
+    <div class="card kart-golge mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold" id="konaklamaBasligi">Konaklama</span>
+        <span id="konaklamaDurumu"></span>
+      </div>
+      <div class="card-body small" id="konaklamaBilgisi"></div>
+    </div>
+
+    <div class="card kart-golge">
+      <div class="card-header fw-semibold">Ek hizmetler</div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead class="table-light">
+            <tr><th>Hizmet</th><th>Tarih</th><th class="text-center">Adet</th><th class="text-end">Birim</th><th class="text-end">Tutar</th></tr>
+          </thead>
+          <tbody id="hizmetler"></tbody>
+        </table>
+      </div>
+      <div class="card-body border-top" id="hizmetAlani">
+        <form id="hizmetFormu" class="row g-2 align-items-end">
+          <div class="col-sm-6">
+            <label for="hizmet_id" class="form-label small">Hizmet</label>
+            <select class="form-select" id="hizmet_id" name="hizmet_id" required></select>
+          </div>
+          <div class="col-sm-3">
+            <label for="adet" class="form-label small">Adet</label>
+            <input type="number" class="form-control" id="adet" name="adet" min="1" max="100" value="1" required>
+          </div>
+          <div class="col-sm-3">
+            <button type="submit" class="btn btn-outline-primary w-100">Hesaba ekle</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card kart-golge">
+      <div class="card-header fw-semibold">Hesap dökümü <span class="text-muted fw-normal small">(sp_konaklama_tutari)</span></div>
+      <div class="card-body" id="tutar"></div>
+      <div class="card-body border-top" id="checkoutAlani">
+        <form id="checkoutFormu">
+          <label for="odeme_turu" class="form-label">Ödeme türü</label>
+          <select class="form-select mb-3" id="odeme_turu" name="odeme_turu" required>
+            <option value="kart">Kredi / banka kartı</option>
+            <option value="nakit">Nakit</option>
+          </select>
+          <button type="submit" class="btn btn-danger w-100">Ödemeyi al ve check-out yap</button>
+          <p class="small text-muted mt-2 mb-0">
+            Konaklama kapatma, ödeme ve oda durumu tek transaction'da (<code>sp_checkout</code>) yapılır;
+            bir adım başarısız olursa hiçbiri kaydedilmez.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
