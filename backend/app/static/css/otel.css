@@ -1,0 +1,24 @@
+/* Proje stilleri (Bootstrap üzerine küçük eklemeler) */
+
+body {
+  background-color: #f6f7f9;
+}
+
+.kart-golge {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.oda-karti .fiyat {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.ozet-sayi {
+  font-size: 1.75rem;
+  font-weight: 600;
+}

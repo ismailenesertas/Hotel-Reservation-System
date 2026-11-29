@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ baslik }} · Otel Rezervasyon</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.9/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/otel.css') }}">
+</head>
+<body data-sayfa-rolu="{{ sayfa_rolu }}">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="/">🏨 Otel Rezervasyon</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+              aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="anaMenu">
+        <!-- data-rol: bağlantı yalnızca bu rollerde görünür (ortak.js) -->
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/">Oda Ara</a></li>
+          <li class="nav-item d-none" data-rol="misafir"><a class="nav-link" href="/misafir/rezervasyonlarim">Rezervasyonlarım</a></li>
+          <li class="nav-item d-none" data-rol="misafir"><a class="nav-link" href="/misafir/konaklamalarim">Konaklamalarım</a></li>
+          <li class="nav-item d-none" data-rol="resepsiyon yonetici"><a class="nav-link" href="/resepsiyon">Resepsiyon</a></li>
+          <li class="nav-item d-none" data-rol="yonetici"><a class="nav-link" href="/yonetici">Yönetim</a></li>
+        </ul>
+        <ul class="navbar-nav">
+          <li class="nav-item d-none" data-rol="misafir resepsiyon yonetici">
+            <span class="navbar-text me-3" id="oturumBilgisi"></span>
+          </li>
+          <li class="nav-item d-none" data-rol="misafir resepsiyon yonetici">
+            <button class="btn btn-outline-light btn-sm mt-1" type="button" id="cikisDugmesi">Çıkış</button>
+          </li>
+          <li class="nav-item d-none" data-rol="ziyaretci"><a class="nav-link" href="/giris">Giriş</a></li>
+          <li class="nav-item d-none" data-rol="ziyaretci"><a class="nav-link" href="/kayit">Kayıt Ol</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <h1 class="h3 mb-3">{{ baslik }}</h1>
+    <!-- Sayfa mesajları (başarı / hata) buraya yazılır -->
+    <div id="mesajlar" aria-live="polite"></div>
+    {% block icerik %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap-5.3.9/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ortak.js') }}"></script>
+  {% block ek_betikler %}{% endblock %}
+  {% if sayfa_betigi %}
+  <script src="{{ url_for('static', filename='js/sayfalar/' ~ sayfa_betigi) }}"></script>
+  {% endif %}
+</body>
+</html>
