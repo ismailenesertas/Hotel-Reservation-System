@@ -39,10 +39,26 @@ PG_HATA_ESLEME = {
 }
 
 
+# Kullanıcıya teknik kısıt adı yerine gösterilecek Türkçe mesajlar
+KISIT_MESAJLARI = {
+    "misafir_eposta_key": "Bu e-posta adresi zaten kayıtlı",
+    "misafir_tc_pasaport_no_key": "Bu TC / pasaport numarası zaten kayıtlı",
+    "kullanici_kullanici_adi_key": "Bu kullanıcı adı alınmış",
+    "uq_kullanici_misafir": "Bu misafirin zaten bir kullanıcı hesabı var",
+    "uq_kullanici_personel": "Bu personelin zaten bir kullanıcı hesabı var",
+    "oda_oda_no_key": "Bu oda numarası zaten var",
+    "odatipi_tip_adi_key": "Bu oda tipi adı zaten var",
+    "ekhizmet_hizmet_adi_key": "Bu ek hizmet adı zaten var",
+    "konaklama_rezervasyon_id_key": "Bu rezervasyon için check-in zaten yapılmış",
+}
+
+
 def _pg_mesaji(e):
     """İstemciye gösterilecek mesaj. Kendi RAISE mesajlarımız aynen, kısıt hataları özetlenerek."""
     diag = e.diag
     kod = e.pgcode
+    if diag.constraint_name in KISIT_MESAJLARI and kod in ("23505", "23514"):
+        return KISIT_MESAJLARI[diag.constraint_name]
     if kod == "23505":
         return f"Bu kayıt zaten var ({diag.constraint_name})"
     if kod == "23503":

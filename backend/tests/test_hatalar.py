@@ -37,7 +37,13 @@ def test_tekrarlanan_eposta_409(client, ornek_veri):
     r = _sql(client, """INSERT INTO Misafir (ad, soyad, tc_pasaport_no, telefon, eposta, dogum_tarihi)
                         VALUES ('A', 'B', 'PY-X', '1', 'py99001@example.com', '1990-01-01')""")
     assert r.status_code == 409
-    assert r.get_json()["hata"] == {"kod": "kayit_zaten_var", "mesaj": "Bu kayıt zaten var (misafir_eposta_key)"}
+    assert r.get_json()["hata"] == {"kod": "kayit_zaten_var", "mesaj": "Bu e-posta adresi zaten kayıtlı"}
+
+
+def test_not_null_eksik_alan_adini_bildirir(client, ornek_veri):
+    r = _sql(client, "INSERT INTO Konaklama (rezervasyon_id, islemi_yapan_personel_id) VALUES (99001, NULL)")
+    assert r.status_code == 400
+    assert r.get_json()["hata"] == {"kod": "eksik_alan", "mesaj": "Zorunlu alan eksik: islemi_yapan_personel_id"}
 
 
 def test_check_kisiti_400(client, ornek_veri):
