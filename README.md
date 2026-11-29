@@ -125,6 +125,7 @@ Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekle
 | POST | `/api/resepsiyon/rezervasyonlar/<id>/onayla` | resepsiyon, yonetici | beklemede → onayli |
 | POST | `/api/resepsiyon/rezervasyonlar/<id>/check-in` | resepsiyon, yonetici | Konaklama başlar → oda `dolu` (trigger 007) |
 | GET | `/api/resepsiyon/ek-hizmetler` | resepsiyon, yonetici | Hizmet listesi |
+| GET | `/api/resepsiyon/konaklamalar` | resepsiyon, yonetici | Otelde kalanlar (açık konaklamalar) |
 | POST | `/api/resepsiyon/konaklamalar/<id>/hizmetler` | resepsiyon, yonetici | Hesaba ek hizmet yazma |
 | GET | `/api/resepsiyon/konaklamalar/<id>/tutar` | resepsiyon, yonetici | `sp_konaklama_tutari` + hizmet kalemleri |
 | POST | `/api/resepsiyon/konaklamalar/<id>/check-out` | resepsiyon, yonetici | `sp_checkout` — tek transaction; hata olursa **ROLLBACK** |
@@ -161,6 +162,10 @@ Sunucu çalışırken `http://127.0.0.1:5000/` adresini açın.
 | Giriş / Kayıt | `/giris`, `/kayit` | Herkes |
 | Rezervasyonlarım (iptal) | `/misafir/rezervasyonlarim` | misafir |
 | Konaklamalarım (tutar dökümü) | `/misafir/konaklamalarim` | misafir |
+| Günlük işlemler: bugünkü giriş/çıkışlar (View 1), onay, check-in | `/resepsiyon` | resepsiyon, yonetici |
+| Oda durumu panosu (View 2) | `/resepsiyon/odalar` | resepsiyon, yonetici |
+| Otelde kalanlar | `/resepsiyon/konaklamalar` | resepsiyon, yonetici |
+| Konaklama hesabı: ek hizmet, tutar, check-out (`sp_checkout`) | `/resepsiyon/hesap?id=` | resepsiyon, yonetici |
 
 Sayfaları Jinja2 çizer, veriyi sayfanın JavaScript'i REST API'den (JWT ile) alır; böylece ekran ile API aynı iş kurallarını kullanır.
 Güvenlik: veriler her zaman `textContent` ile yazılır (XSS'e karşı) ve sayfalar `Content-Security-Policy: default-src 'self'` ile korunur.
