@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block icerik %}
+<div data-icerik>
+  <p class="text-muted">
+    Odaların güncel durumu ve son temizlik tarihi <code>vw_oda_durumu</code> görünümünden gelir.
+  </p>
+  <div class="d-flex flex-wrap gap-2 mb-3" id="filtreler" role="group" aria-label="Duruma göre filtrele"></div>
+  <div class="row g-3" id="odalar"></div>
+</div>
+{% endblock %}
