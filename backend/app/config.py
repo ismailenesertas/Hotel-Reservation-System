@@ -28,9 +28,13 @@ def load_config():
         "SECRET_KEY": os.getenv("SECRET_KEY"),
         "JWT_SECRET_KEY": os.getenv("JWT_SECRET_KEY"),
         # Gizli olmayan bağlantı ayarları için güvenli varsayılanlar
-        "DB_HOST": os.getenv("DB_HOST", "localhost"),
+        # 127.0.0.1: Windows'ta "localhost" önce IPv6'ya (::1) çözülür; Docker portu
+        # yalnızca IPv4'e açık olduğu için her bağlantı ~2 sn gecikirdi.
+        "DB_HOST": os.getenv("DB_HOST", "127.0.0.1"),
         "DB_PORT": os.getenv("DB_PORT", "5432"),
         "DB_NAME": os.getenv("DB_NAME", "otel_db"),
         "DB_USER": os.getenv("DB_USER", "postgres"),
         "DB_PASS": os.getenv("DB_PASS"),
+        # Bağlantı havuzundaki en fazla bağlantı sayısı
+        "DB_POOL_MAX": int(os.getenv("DB_POOL_MAX", "10")),
     }
