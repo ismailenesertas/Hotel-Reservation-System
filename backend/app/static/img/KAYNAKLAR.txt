@@ -1,0 +1,40 @@
+GÖRSEL KAYNAKLARI
+=================
+
+Fotoğraflar Wikimedia Commons'tan alınmıştır. Lisansları atıf (yazar + lisans) ister.
+Değişiklik: yalnızca yeniden boyutlandırıldı (Wikimedia küçük resim sunucusu ile).
+Sayfada CSS ile kırpılarak gösterilir. Fotoğraflar gerçek otellere aittir ve bu
+projedeki otel kurgusaldır; fotoğraflar yalnızca görsel örnek olarak kullanılmıştır.
+
+img/otel-havuz.jpg
+  Eser   : Swimming pool and main building of Amantaka luxury Resort & Hotel in Luang Prabang Laos
+  Yazar  : Basile Morin
+  Lisans : CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0/
+  Kaynak : https://commons.wikimedia.org/wiki/File:Swimming_pool_and_main_building_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg
+
+img/odalar/suit.jpg
+  Eser   : Caravelle Saigon - Signature Studio Room
+  Yazar  : BaonguyenCaravelas
+  Lisans : CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0/
+  Kaynak : https://commons.wikimedia.org/wiki/File:Caravelle_Saigon_-_Signature_Studio_Room.jpg
+
+img/odalar/deluxe.jpg
+  Eser   : EXECUTIVE ROOM - Teraskita Hotel Makassar
+  Yazar  : Allvin Garamar
+  Lisans : CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0/
+  Kaynak : https://commons.wikimedia.org/wiki/File:EXECUTIVE_ROOM_-_Teraskita_Hotel_Makassar.jpg
+
+img/odalar/standart.jpg
+  Eser   : Deluxe Suite bedroom
+  Yazar  : PaulPMoroney
+  Lisans : CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0/
+  Kaynak : https://commons.wikimedia.org/wiki/File:Deluxe_Suite_bedroom.jpg
+
+img/odalar/varsayilan.jpg  (adı bilinmeyen oda tipleri için)
+  Eser   : Executive Suite bedroom
+  Yazar  : PaulPMoroney
+  Lisans : CC BY-SA 4.0 - https://creativecommons.org/licenses/by-sa/4.0/
+  Kaynak : https://commons.wikimedia.org/wiki/File:Executive_Suite_bedroom.jpg
+
+img/logo.svg
+  Proje için çizilmiştir.

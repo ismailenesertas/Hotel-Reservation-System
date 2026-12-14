@@ -2,6 +2,7 @@
  * Ana sayfa: boş oda arama (GET /api/odalar/bos -> sp_bos_odalar) ve rezervasyon
  * (POST /api/rezervasyonlar). Fiyatlar sezon fiyatlarıyla veritabanında hesaplanır.
  * Çakışma (409) veya kapasite (400) hatası olursa sunucunun mesajı gösterilir.
+ * Oda tipi galerisi GET /api/oda-tipleri ile doldurulur (arama formundaki liste de buradan gelir).
  */
 (function () {
   'use strict';
@@ -9,16 +10,45 @@
 
   let sonArama = null;   // son aramanın parametreleri (rezervasyon ve yenileme için)
 
-  async function odaTipleriniYukle(secim) {
+  // ------------------------------------------------------------------ oda tipi galerisi
+  function odaTipiKarti(tip, form) {
+    const buTipiAra = () => {
+      form.oda_tipi_id.value = String(tip.id);
+      if (Number(form.kisi_sayisi.value) > tip.kapasite) form.kisi_sayisi.value = tip.kapasite;
+      form.requestSubmit();
+      document.getElementById('sonucBolumu').scrollIntoView({ behavior: 'smooth' });
+    };
+    return el('div', { class: 'col-md-6 col-lg-4' },
+      el('article', { class: 'card oda-karti h-100' },
+        el('div', { class: 'oda-foto' },
+          Otel.odaFotografi(tip.tip_adi),
+          el('span', { class: 'foto-etiket' }, `En fazla ${tip.kapasite} kişi`)),
+        el('div', { class: 'card-body' },
+          el('h3', { class: 'h4 card-title text-capitalize mb-2' }, tip.tip_adi),
+          el('p', { class: 'text-muted small mb-3' }, tip.aciklama || ''),
+          el('div', { class: 'fiyat-alt' }, 'Temel gecelik fiyat'),
+          el('div', { class: 'fiyat' }, Otel.para(tip.temel_fiyat))),
+        el('div', { class: 'card-footer bg-transparent border-0 pb-4 px-3' },
+          el('button', { type: 'button', class: 'btn btn-outline-primary w-100', onclick: buTipiAra },
+            'Bu tipte müsait odaları gör'))));
+  }
+
+  async function odaTipleriniYukle(form) {
+    const galeri = document.getElementById('odaTipleri');
     try {
       const tipler = await Otel.api('/api/oda-tipleri');
-      tipler.forEach((t) => secim.append(
+      tipler.forEach((t) => form.oda_tipi_id.append(
         el('option', { value: t.id }, `${t.tip_adi} (en fazla ${t.kapasite} kişi)`)));
+      Otel.doldur(galeri, tipler.length
+        ? tipler.map((t) => odaTipiKarti(t, form))
+        : Otel.bosDurum('Henüz tanımlı oda tipi yok.'));
     } catch (hata) {
+      Otel.doldur(galeri);
       Otel.hataGoster(hata);
     }
   }
 
+  // ------------------------------------------------------------------ arama sonuçları
   function rezervasyonDugmesi(oda) {
     const rol = Otel.oturum.rol();
     if (rol === 'ziyaretci') {
@@ -31,31 +61,39 @@
   }
 
   function odaKarti(oda) {
-    return el('div', { class: 'col-sm-6 col-lg-4' },
-      el('div', { class: 'card oda-karti kart-golge h-100' },
+    const geceBasi = oda.gece_sayisi ? Number(oda.toplam_fiyat) / oda.gece_sayisi : null;
+    return el('div', { class: 'col-md-6 col-xl-4' },
+      el('div', { class: 'card oda-karti h-100' },
+        el('div', { class: 'oda-foto' },
+          Otel.odaFotografi(oda.oda_tipi),
+          el('span', { class: 'foto-etiket text-capitalize' }, oda.oda_tipi),
+          el('span', { class: 'foto-etiket foto-etiket-sag' }, `${oda.gece_sayisi} gece`)),
         el('div', { class: 'card-body' },
-          el('div', { class: 'd-flex justify-content-between align-items-start' },
-            el('h2', { class: 'h5 card-title mb-1' }, `Oda ${oda.oda_no}`),
-            el('span', { class: 'badge text-bg-light text-capitalize' }, oda.oda_tipi)),
-          el('p', { class: 'text-muted small mb-3' }, `${oda.kat}. kat · en fazla ${oda.kapasite} kişi`),
-          el('div', { class: 'fiyat' }, Otel.para(oda.toplam_fiyat)),
-          el('div', { class: 'text-muted small' }, `${oda.gece_sayisi} gece toplamı (sezon fiyatlarıyla)`)),
-        el('div', { class: 'card-footer bg-transparent border-0 pb-3' }, rezervasyonDugmesi(oda))));
+          el('h3', { class: 'h4 card-title mb-2' }, `Oda ${oda.oda_no}`),
+          el('div', { class: 'oda-bilgi' },
+            el('span', {}, `${oda.kat}. kat`),
+            el('span', {}, `En fazla ${oda.kapasite} kişi`),
+            geceBasi !== null ? el('span', {}, `Gecelik ort. ${Otel.para(geceBasi)}`) : null),
+          el('div', { class: 'fiyat-alt' }, `${oda.gece_sayisi} gece toplamı (sezon fiyatlarıyla)`),
+          el('div', { class: 'fiyat' }, Otel.para(oda.toplam_fiyat))),
+        el('div', { class: 'card-footer bg-transparent border-0 pb-4 px-3' }, rezervasyonDugmesi(oda))));
   }
 
   async function ara(parametreler) {
     const sonuclar = document.getElementById('sonuclar');
-    Otel.doldur(sonuclar, el('p', { class: 'text-muted' }, 'Aranıyor…'));
+    const ozet = document.getElementById('aramaOzeti');
+    ozet.textContent = 'Aranıyor…';
+    Otel.doldur(sonuclar);
     try {
       const odalar = await Otel.api('/api/odalar/bos', { sorgu: parametreler });
       sonArama = parametreler;
-      document.getElementById('aramaOzeti').textContent =
+      ozet.textContent =
         `${Otel.tarih(parametreler.giris)} – ${Otel.tarih(parametreler.cikis)} için ${odalar.length} boş oda bulundu.`;
       Otel.doldur(sonuclar, odalar.length
         ? odalar.map(odaKarti)
-        : el('p', { class: 'text-muted' }, 'Bu tarihlerde uygun oda yok. Farklı tarih veya oda tipi deneyin.'));
+        : Otel.bosDurum('Bu tarihlerde uygun oda yok. Farklı tarih veya oda tipi deneyin.'));
     } catch (hata) {
-      Otel.doldur(sonuclar);
+      ozet.textContent = '';
       Otel.hataGoster(hata);
     }
   }
@@ -86,7 +124,7 @@
     form.giris.value = Otel.gun(7);
     form.cikis.value = Otel.gun(10);
     form.giris.addEventListener('change', () => { form.cikis.min = form.giris.value; });
-    odaTipleriniYukle(form.oda_tipi_id);
+    odaTipleriniYukle(form);
 
     form.addEventListener('submit', (olay) => {
       olay.preventDefault();

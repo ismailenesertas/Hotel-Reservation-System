@@ -1,8 +1,14 @@
 {% extends "base.html" %}
+{% block sayfa_basligi %}
+<header class="sayfa-basligi">
+  <p class="ust-etiket koyu">Misafir paneli</p>
+  <h1 class="h3 mb-1">{{ baslik }}</h1>
+  <p class="text-muted small mb-0" data-icerik>
+    Tutarlar, konaklanan her gecenin sezon fiyatı ve hesaba yazılan ek hizmetlerle veritabanında
+    (<code>sp_konaklama_tutari</code>) hesaplanır.
+  </p>
+</header>
+{% endblock %}
 {% block icerik %}
-<p class="text-muted" data-icerik>
-  Tutarlar, konaklanan her gecenin sezon fiyatı ve hesaba yazılan ek hizmetlerle veritabanında
-  (<code>sp_konaklama_tutari</code>) hesaplanır.
-</p>
-<div class="row g-3" id="konaklamalar" data-icerik></div>
+<div class="row g-4" id="konaklamalar" data-icerik></div>
 {% endblock %}

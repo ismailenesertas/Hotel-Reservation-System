@@ -1,25 +1,35 @@
 {% extends "base.html" %}
+{% block sayfa_basligi %}{% endblock %}
+{% block ana_sinifi %}pt-5{% endblock %}
 {% block icerik %}
 <div class="row justify-content-center">
-  <div class="col-md-6 col-lg-4">
-    <div class="card kart-golge">
-      <div class="card-body">
-        <form id="girisFormu" novalidate>
-          <div class="mb-3">
-            <label for="kullanici_adi" class="form-label">Kullanıcı adı</label>
-            <input type="text" class="form-control" id="kullanici_adi" name="kullanici_adi"
-                   autocomplete="username" required autofocus>
+  <div class="col-lg-10 col-xl-9">
+    <div class="card kimlik-karti">
+      <div class="row g-0">
+        <div class="col-md-6 kimlik-gorsel">
+          <p class="ust-etiket">Tekrar hoş geldiniz</p>
+          <h2>Rezervasyonlarınız ve konaklamalarınız tek ekranda.</h2>
+        </div>
+        <div class="col-md-6">
+          <div class="card-body p-4 p-lg-5">
+            <h1 class="h3 mb-1">{{ baslik }}</h1>
+            <p class="text-muted small mb-4">Misafir, resepsiyon ve yönetici hesapları aynı ekrandan giriş yapar.</p>
+            <form id="girisFormu" novalidate>
+              <div class="mb-3">
+                <label for="kullanici_adi" class="form-label">Kullanıcı adı</label>
+                <input type="text" class="form-control form-control-lg" id="kullanici_adi" name="kullanici_adi"
+                       autocomplete="username" required autofocus>
+              </div>
+              <div class="mb-4">
+                <label for="sifre" class="form-label">Parola</label>
+                <input type="password" class="form-control form-control-lg" id="sifre" name="sifre"
+                       autocomplete="current-password" required>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg w-100">Giriş yap</button>
+            </form>
+            <p class="text-center small mt-4 mb-0">Hesabınız yok mu? <a href="/kayit">Kayıt olun</a></p>
           </div>
-          <div class="mb-3">
-            <label for="sifre" class="form-label">Parola</label>
-            <input type="password" class="form-control" id="sifre" name="sifre"
-                   autocomplete="current-password" required>
-          </div>
-          <button type="submit" class="btn btn-primary w-100">Giriş yap</button>
-        </form>
-      </div>
-      <div class="card-footer text-center small">
-        Hesabınız yok mu? <a href="/kayit">Kayıt olun</a>
+        </div>
       </div>
     </div>
   </div>

@@ -1,24 +1,459 @@
-/* Proje stilleri (Bootstrap üzerine küçük eklemeler) */
+/*
+ * Proje stilleri: Bootstrap 5.3 üzerine otel teması.
+ * Renkler CSS değişkenleriyle tanımlanır; Bootstrap'in kendi değişkenleri (--bs-*) bu
+ * renklere bağlanır, böylece btn-primary, bağlantılar ve odak halkası temaya uyar.
+ * CSP satır içi stile (style="...") izin vermediği için bütün görünüm bu dosyadadır.
+ */
+
+:root {
+  --otel-lacivert: #0f1b2d;
+  --otel-lacivert-2: #1a2b45;
+  --otel-altin: #c8a45a;
+  --otel-altin-koyu: #a8853f;
+  --otel-krem: #f7f4ee;
+  --otel-cizgi: #e7e1d6;
+  --otel-golge: 0 10px 30px rgba(15, 27, 45, 0.08);
+  --otel-golge-buyuk: 0 20px 50px rgba(15, 27, 45, 0.18);
+  --otel-baslik-yazi: Georgia, 'Times New Roman', serif;
+
+  --bs-body-bg: var(--otel-krem);
+  --bs-body-color: #1f2733;
+  --bs-primary: #1a2b45;
+  --bs-primary-rgb: 26, 43, 69;
+  --bs-link-color: #1a2b45;
+  --bs-link-color-rgb: 26, 43, 69;
+  --bs-link-hover-color: #a8853f;
+  --bs-link-hover-color-rgb: 168, 133, 63;
+  --bs-border-radius: 0.6rem;
+  --bs-border-radius-lg: 0.9rem;
+  --bs-focus-ring-color: rgba(200, 164, 90, 0.35);
+}
 
 body {
-  background-color: #f6f7f9;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-.kart-golge {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+main {
+  flex: 1 0 auto;
 }
 
-.oda-karti .fiyat {
-  font-size: 1.35rem;
+h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
+  font-family: var(--otel-baslik-yazi);
+  letter-spacing: 0.01em;
+}
+
+/* ------------------------------------------------------------------ düğmeler */
+.btn-primary {
+  --bs-btn-bg: var(--otel-lacivert-2);
+  --bs-btn-border-color: var(--otel-lacivert-2);
+  --bs-btn-hover-bg: var(--otel-lacivert);
+  --bs-btn-hover-border-color: var(--otel-lacivert);
+  --bs-btn-active-bg: var(--otel-lacivert);
+  --bs-btn-active-border-color: var(--otel-lacivert);
+  --bs-btn-disabled-bg: var(--otel-lacivert-2);
+  --bs-btn-disabled-border-color: var(--otel-lacivert-2);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--otel-lacivert-2);
+  --bs-btn-border-color: var(--otel-lacivert-2);
+  --bs-btn-hover-bg: var(--otel-lacivert-2);
+  --bs-btn-hover-border-color: var(--otel-lacivert-2);
+  --bs-btn-active-bg: var(--otel-lacivert);
+  --bs-btn-active-border-color: var(--otel-lacivert);
+}
+
+.btn-altin {
+  --bs-btn-color: var(--otel-lacivert);
+  --bs-btn-bg: var(--otel-altin);
+  --bs-btn-border-color: var(--otel-altin);
+  --bs-btn-hover-color: var(--otel-lacivert);
+  --bs-btn-hover-bg: #d6b46c;
+  --bs-btn-hover-border-color: #d6b46c;
+  --bs-btn-active-color: var(--otel-lacivert);
+  --bs-btn-active-bg: var(--otel-altin-koyu);
+  --bs-btn-active-border-color: var(--otel-altin-koyu);
+  --bs-btn-focus-shadow-rgb: 200, 164, 90;
   font-weight: 600;
 }
 
+/* Sayfa zemini krem; kartlar ve form alanları beyaz kalsın */
+.card {
+  --bs-card-bg: #fff;
+}
+
+.form-control,
+.form-select {
+  background-color: #fff;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--otel-altin);
+  box-shadow: 0 0 0 0.2rem rgba(200, 164, 90, 0.25);
+}
+
+/* ------------------------------------------------------------------ üst menü */
+.ust-menu {
+  background-color: var(--otel-lacivert);
+  border-bottom: 1px solid rgba(200, 164, 90, 0.25);
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.ust-menu .nav-link {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.95rem;
+}
+
+.ust-menu .nav-link:hover,
+.ust-menu .nav-link.active {
+  color: var(--otel-altin);
+}
+
+.marka {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.2rem;
+}
+
+.oturum-rozeti {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2rem;
+  padding: 0.3rem 0.9rem;
+}
+
+/* ------------------------------------------------------------------ sayfa başlığı ve mesajlar */
+.sayfa-basligi {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--otel-cizgi);
+}
+
+#mesajlar {
+  scroll-margin-top: 6rem;   /* yapışkan menünün altında kalmasın */
+}
+
+/* ------------------------------------------------------------------ ana sayfa: kahraman alanı */
+.kahraman {
+  position: relative;
+  min-height: min(72vh, 680px);
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background-color: var(--otel-lacivert);
+  background-image:
+    linear-gradient(100deg, rgba(10, 18, 31, 0.85) 0%, rgba(10, 18, 31, 0.55) 45%, rgba(10, 18, 31, 0.15) 100%),
+    url('../img/otel-havuz.jpg');
+  background-size: cover;
+  background-position: center 60%;
+  padding: 5rem 0 8rem;
+}
+
+.kahraman-icerik {
+  max-width: 1140px;
+}
+
+.ust-etiket {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--otel-altin);
+  margin-bottom: 0.75rem;
+}
+
+.ust-etiket.koyu {
+  color: var(--otel-altin-koyu);
+  margin-bottom: 0.35rem;
+}
+
+.kahraman-baslik {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 1.25rem;
+}
+
+.kahraman-metin {
+  max-width: 34rem;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 0;
+}
+
+/* Arama kartı kahraman alanının altına taşar */
+.arama-sarmal {
+  position: relative;
+  margin-top: -4.5rem;
+  z-index: 2;
+}
+
+.arama-karti {
+  border: 0;
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: var(--otel-golge-buyuk);
+}
+
+.arama-karti .form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+}
+
+/* ------------------------------------------------------------------ bölümler */
+.bolum-basligi {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.bos-durum {
+  text-align: center;
+  color: #6b7280;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--otel-cizgi);
+  border-radius: var(--bs-border-radius-lg);
+  background: #fff;
+}
+
+/* ------------------------------------------------------------------ kartlar */
+.kart-golge {
+  border: 0;
+  box-shadow: var(--otel-golge);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.oda-karti {
+  border: 0;
+  border-radius: var(--bs-border-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--otel-golge);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.oda-karti:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--otel-golge-buyuk);
+}
+
+.oda-foto {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--otel-lacivert-2);
+}
+
+.oda-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.oda-karti:hover .oda-foto img {
+  transform: scale(1.05);
+}
+
+.oda-foto .foto-etiket {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  background: rgba(15, 27, 45, 0.85);
+  color: #fff;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.75rem;
+  border-radius: 2rem;
+}
+
+.oda-foto .foto-etiket-sag {
+  left: auto;
+  right: 0.9rem;
+  background: var(--otel-altin);
+  color: var(--otel-lacivert);
+  font-weight: 600;
+}
+
+.oda-karti .card-title {
+  font-family: var(--otel-baslik-yazi);
+}
+
+.oda-bilgi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.oda-bilgi span {
+  font-size: 0.78rem;
+  background: var(--otel-krem);
+  border: 1px solid var(--otel-cizgi);
+  border-radius: 2rem;
+  padding: 0.2rem 0.65rem;
+  color: #4b5563;
+}
+
+.oda-karti .fiyat {
+  font-family: var(--otel-baslik-yazi);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--otel-lacivert);
+  line-height: 1.1;
+}
+
+.fiyat-alt {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* Küçük oda fotoğrafı (tablolarda) */
+.oda-kucuk-foto {
+  width: 56px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ özellikler */
+.ozellik {
+  height: 100%;
+  background: #fff;
+  border-radius: var(--bs-border-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--otel-golge);
+}
+
+.ozellik-ikon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgba(200, 164, 90, 0.15);
+  margin-bottom: 1rem;
+}
+
+.ozellik-ikon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: var(--otel-altin-koyu);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------------ giriş / kayıt */
+.kimlik-karti {
+  border: 0;
+  border-radius: var(--bs-border-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--otel-golge-buyuk);
+}
+
+.kimlik-gorsel {
+  min-height: 260px;
+  color: #fff;
+  background-image:
+    linear-gradient(180deg, rgba(10, 18, 31, 0.25) 0%, rgba(10, 18, 31, 0.85) 100%),
+    url('../img/otel-havuz.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+}
+
+.kimlik-gorsel h2 {
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------ tablolar */
 .table td,
 .table th {
   vertical-align: middle;
 }
 
+.table thead.table-light th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  font-weight: 600;
+}
+
 .ozet-sayi {
   font-size: 1.75rem;
   font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ konaklama kartı */
+.konaklama-karti .oda-foto {
+  aspect-ratio: 16 / 7;
+}
+
+.tutar-satiri {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.2rem 0;
+  font-size: 0.92rem;
+}
+
+/* ------------------------------------------------------------------ alt bilgi */
+.alt-bilgi {
+  margin-top: 3rem;
+  background: var(--otel-lacivert);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 2.5rem 0;
+}
+
+.alt-bilgi .marka {
+  color: #fff;
+}
+
+.alt-bilgi a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+}
+
+.alt-bilgi a:hover {
+  color: var(--otel-altin);
+}
+
+.alt-bilgi-baslik {
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--otel-altin);
+  margin-bottom: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ küçük ekranlar */
+@media (max-width: 575.98px) {
+  .kahraman {
+    min-height: min(60vh, 520px);
+    padding: 3rem 0 6rem;
+  }
+
+  .bolum-basligi {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

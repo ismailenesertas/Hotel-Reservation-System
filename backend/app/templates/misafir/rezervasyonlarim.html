@@ -1,4 +1,14 @@
 {% extends "base.html" %}
+{% block sayfa_basligi %}
+<header class="sayfa-basligi d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <p class="ust-etiket koyu">Misafir paneli</p>
+    <h1 class="h3 mb-1">{{ baslik }}</h1>
+    <p class="text-muted small mb-0">Rezervasyonlarınızın durumu. Giriş tarihinden önce iptal edebilirsiniz.</p>
+  </div>
+  <a class="btn btn-altin" href="/">Yeni rezervasyon</a>
+</header>
+{% endblock %}
 {% block icerik %}
 <div class="card kart-golge" data-icerik>
   <div class="table-responsive">

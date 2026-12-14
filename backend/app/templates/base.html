@@ -4,20 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ baslik }} · Otel Rezervasyon</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-5.3.9/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/otel.css') }}">
 </head>
-<body data-sayfa-rolu="{{ sayfa_rolu }}">
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<body data-sayfa-rolu="{{ sayfa_rolu }}" class="{% block govde_sinifi %}{% endblock %}">
+  <nav class="navbar navbar-expand-lg navbar-dark ust-menu sticky-top">
     <div class="container">
-      <a class="navbar-brand" href="/">🏨 Otel Rezervasyon</a>
+      <a class="navbar-brand marka" href="/">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34">
+        <span>Otel Rezervasyon</span>
+      </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
               aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="anaMenu">
         <!-- data-rol: bağlantı yalnızca bu rollerde görünür (ortak.js) -->
-        <ul class="navbar-nav me-auto">
+        <ul class="navbar-nav me-auto ms-lg-4">
           <li class="nav-item"><a class="nav-link" href="/">Oda Ara</a></li>
           <li class="nav-item d-none" data-rol="misafir"><a class="nav-link" href="/misafir/rezervasyonlarim">Rezervasyonlarım</a></li>
           <li class="nav-item d-none" data-rol="misafir"><a class="nav-link" href="/misafir/konaklamalarim">Konaklamalarım</a></li>
@@ -27,26 +31,62 @@
           <li class="nav-item d-none" data-rol="yonetici"><a class="nav-link" href="/yonetici">Raporlar</a></li>
           <li class="nav-item d-none" data-rol="yonetici"><a class="nav-link" href="/yonetici/tanimlar">Tanımlar</a></li>
         </ul>
-        <ul class="navbar-nav">
+        <ul class="navbar-nav align-items-lg-center gap-lg-2">
           <li class="nav-item d-none" data-rol="misafir resepsiyon yonetici">
-            <span class="navbar-text me-3" id="oturumBilgisi"></span>
+            <span class="navbar-text oturum-rozeti" id="oturumBilgisi"></span>
           </li>
           <li class="nav-item d-none" data-rol="misafir resepsiyon yonetici">
-            <button class="btn btn-outline-light btn-sm mt-1" type="button" id="cikisDugmesi">Çıkış</button>
+            <button class="btn btn-outline-light btn-sm" type="button" id="cikisDugmesi">Çıkış</button>
           </li>
           <li class="nav-item d-none" data-rol="ziyaretci"><a class="nav-link" href="/giris">Giriş</a></li>
-          <li class="nav-item d-none" data-rol="ziyaretci"><a class="nav-link" href="/kayit">Kayıt Ol</a></li>
+          <li class="nav-item d-none" data-rol="ziyaretci"><a class="btn btn-altin btn-sm px-3" href="/kayit">Kayıt Ol</a></li>
         </ul>
       </div>
     </div>
   </nav>
 
-  <main class="container pb-5">
-    <h1 class="h3 mb-3">{{ baslik }}</h1>
+  {% block ust_alan %}{% endblock %}
+
+  <main class="container pb-5 {% block ana_sinifi %}pt-4{% endblock %}">
+    {% block sayfa_basligi %}
+    <header class="sayfa-basligi">
+      <h1 class="h3 mb-1">{{ baslik }}</h1>
+      {% block alt_baslik %}{% endblock %}
+    </header>
+    {% endblock %}
     <!-- Sayfa mesajları (başarı / hata) buraya yazılır -->
     <div id="mesajlar" aria-live="polite"></div>
     {% block icerik %}{% endblock %}
   </main>
+
+  <footer class="alt-bilgi">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="marka mb-2">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="28">
+            <span>Otel Rezervasyon</span>
+          </div>
+          <p class="small mb-0">Oda arama, rezervasyon, check-in/check-out ve raporlama işlemlerini tek yerden
+            yöneten otel otomasyonu.</p>
+        </div>
+        <div class="col-6 col-md-3">
+          <h2 class="alt-bilgi-baslik">Misafir</h2>
+          <ul class="list-unstyled small mb-0">
+            <li><a href="/">Oda Ara</a></li>
+            <li><a href="/misafir/rezervasyonlarim">Rezervasyonlarım</a></li>
+            <li><a href="/misafir/konaklamalarim">Konaklamalarım</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-4">
+          <h2 class="alt-bilgi-baslik">Proje</h2>
+          <p class="small mb-2">Veritabanı Yönetim Sistemleri dönem projesi · Flask + PostgreSQL</p>
+          <p class="small mb-0">Fotoğraflar: Wikimedia Commons, CC BY-SA 4.0 ·
+            <a href="{{ url_for('static', filename='img/KAYNAKLAR.txt') }}">yazarlar ve lisanslar</a></p>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <script src="{{ url_for('static', filename='vendor/bootstrap-5.3.9/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>

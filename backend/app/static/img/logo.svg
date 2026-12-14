@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Otel logosu">
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="#c8a45a"/>
+  <path d="M10 31 V14 L20 8 L30 14 V31" fill="none" stroke="#0f1b2d" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M16 31 V22 H24 V31" fill="none" stroke="#0f1b2d" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M15 17 H25" stroke="#0f1b2d" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

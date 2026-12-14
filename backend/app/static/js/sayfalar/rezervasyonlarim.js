@@ -26,7 +26,12 @@
   function satir(r) {
     return el('tr', {},
       el('td', {}, r.id),
-      el('td', {}, `${r.oda_no} `, el('span', { class: 'text-muted small text-capitalize' }, r.oda_tipi)),
+      el('td', {},
+        el('div', { class: 'd-flex align-items-center gap-2' },
+          Otel.odaFotografi(r.oda_tipi, 'oda-kucuk-foto'),
+          el('div', {},
+            el('div', { class: 'fw-semibold' }, `Oda ${r.oda_no}`),
+            el('div', { class: 'text-muted small text-capitalize' }, r.oda_tipi)))),
       el('td', {}, Otel.tarih(r.giris_tarihi)),
       el('td', {}, Otel.tarih(r.cikis_tarihi)),
       el('td', { class: 'text-center' }, r.gece_sayisi),

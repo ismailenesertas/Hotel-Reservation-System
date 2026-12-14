@@ -74,6 +74,20 @@
   Otel.rozet = (durum) =>
     Otel.el('span', { class: 'badge text-bg-' + (DURUM_RENKLERI[durum] || 'light') }, Otel.durumAdi(durum));
 
+  // ------------------------------------------------------------------ oda görselleri
+  // Fotoğraflar static/img/odalar/ altındadır (kaynaklar: static/img/KAYNAKLAR.txt).
+  // Veritabanına yeni bir oda tipi eklenirse varsayılan fotoğraf gösterilir.
+  const ODA_FOTOGRAFLARI = ['standart', 'deluxe', 'suit'];
+  Otel.odaGorseli = function (tipAdi) {
+    const ad = String(tipAdi || '').toLowerCase();
+    return `/static/img/odalar/${ODA_FOTOGRAFLARI.includes(ad) ? ad : 'varsayilan'}.jpg`;
+  };
+  Otel.odaFotografi = (tipAdi, sinif) =>
+    Otel.el('img', { src: Otel.odaGorseli(tipAdi), alt: `${tipAdi || 'Oda'} fotoğrafı`, class: sinif, loading: 'lazy' });
+
+  /** Liste boşken gösterilen kutu. */
+  Otel.bosDurum = (metin) => Otel.el('div', { class: 'col-12' }, Otel.el('div', { class: 'bos-durum' }, metin));
+
   // ------------------------------------------------------------------ mesajlar
   /** tur: 'success' | 'danger' | 'warning' | 'info' */
   Otel.mesaj = function (tur, metin) {
@@ -82,7 +96,8 @@
       metin,
       Otel.el('button', { type: 'button', class: 'btn-close', 'data-bs-dismiss': 'alert', 'aria-label': 'Kapat' }));
     kutu.prepend(uyari);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Ana sayfada mesaj kutusu büyük görselin altında kalır: sayfanın başına değil kutuya kaydır.
+    kutu.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   /** API hatasını kullanıcıya gösterir (sunucunun Türkçe mesajı). */
@@ -102,6 +117,13 @@
     const rol = Otel.oturum.rol();
     document.querySelectorAll('[data-rol]').forEach((oge) => {
       oge.classList.toggle('d-none', !oge.dataset.rol.split(' ').includes(rol));
+    });
+    // Bulunulan sayfanın menü bağlantısını vurgula
+    document.querySelectorAll('.ust-menu .nav-link[href]').forEach((baglanti) => {
+      if (baglanti.getAttribute('href') === window.location.pathname) {
+        baglanti.classList.add('active');
+        baglanti.setAttribute('aria-current', 'page');
+      }
     });
     const oturum = Otel.oturum.al();
     if (oturum) {
