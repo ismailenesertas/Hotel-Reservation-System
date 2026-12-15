@@ -227,3 +227,84 @@ def test_check_out_olmayan_konaklama_404_ve_eksik_alan_400(client, otel):
 def test_misafir_check_out_yapamaz(client, otel, otelde_misafir):
     r = client.post(f"{API}/konaklamalar/{otelde_misafir}/check-out", json={"odeme_turu": "kart"}, headers=otel.ayse_baslik)
     assert r.status_code == 403
+
+
+# --------------------------------------------------------------------- temizlik (trigger 008)
+
+@pytest.fixture
+def kat_gorevlisi(cur):
+    """Aktif (99102) ve pasif (99103) iki kat görevlisi; id'yi döndürür."""
+    cur.execute("""INSERT INTO Personel (id, ad, soyad, gorev, aktif) VALUES
+                   (99102, 'Murat', 'Py', 'kat_gorevlisi', TRUE),
+                   (99103, 'Pasif', 'Py', 'kat_gorevlisi', FALSE)""")
+    return 99102
+
+
+def _oda_durumu(cur, oda_id):
+    cur.execute("SELECT durum FROM Oda WHERE id = %s", (oda_id,))
+    return cur.fetchone()["durum"]
+
+
+def test_kat_gorevlileri_yalnizca_aktifler(client, otel, kat_gorevlisi):
+    r = client.get(API + "/kat-gorevlileri", headers=otel.resepsiyon_baslik)
+    assert r.status_code == 200
+    idler = {p["id"] for p in r.get_json()}
+    assert 99102 in idler and 99103 not in idler and otel.resepsiyon_personel not in idler
+    assert client.get(API + "/kat-gorevlileri", headers=otel.ayse_baslik).status_code == 403
+
+
+def test_check_out_sonrasi_temizlik_odayi_bosaltir(client, cur, otel, otelde_misafir, kat_gorevlisi):
+    """Oda yaşam döngüsü: dolu -> (check-out) temizlikte -> (temizlik kaydı) bos -> tekrar kiralanabilir."""
+    client.post(f"{API}/konaklamalar/{otelde_misafir}/check-out", json={"odeme_turu": "kart"},
+                headers=otel.resepsiyon_baslik)
+    assert _oda_durumu(cur, otel.oda201) == "temizlikte"
+
+    r = client.post(f"{API}/odalar/{otel.oda201}/temizlik", json={"personel_id": kat_gorevlisi},
+                    headers=otel.resepsiyon_baslik)
+    assert r.status_code == 201
+    govde = r.get_json()
+    assert govde["onceki_durum"] == "temizlikte" and govde["oda"]["durum"] == "bos"
+    assert govde["temizlik"]["durum"] == "temizlendi" and govde["temizlik"]["personel_id"] == kat_gorevlisi
+    assert _oda_durumu(cur, otel.oda201) == "bos"
+
+    odalar = client.get(API + "/odalar", headers=otel.resepsiyon_baslik).get_json()
+    oda = next(o for o in odalar if o["oda_no"] == "PY-201")
+    assert oda["son_temizleyen"] == "Murat Py"                     # vw_oda_durumu son temizliği gösterir
+
+
+def test_bakima_alma_ve_kontrol_bekliyor(client, cur, otel, kat_gorevlisi):
+    adres = f"{API}/odalar/{otel.oda101}/temizlik"
+    r = client.post(adres, json={"personel_id": kat_gorevlisi, "durum": "bakimda"}, headers=otel.yonetici_baslik)
+    assert r.status_code == 201 and _oda_durumu(cur, otel.oda101) == "bakimda"
+    r = client.post(adres, json={"personel_id": kat_gorevlisi, "durum": "kontrol_bekliyor"}, headers=otel.resepsiyon_baslik)
+    assert r.status_code == 201 and _oda_durumu(cur, otel.oda101) == "bakimda"     # durum değişmez
+    r = client.post(adres, json={"personel_id": kat_gorevlisi, "durum": "temizlendi"}, headers=otel.resepsiyon_baslik)
+    assert r.status_code == 201 and _oda_durumu(cur, otel.oda101) == "bos"
+
+
+def test_dolu_oda_temizlik_kurallari(client, cur, otel, otelde_misafir, kat_gorevlisi):
+    adres = f"{API}/odalar/{otel.oda201}/temizlik"
+    r = client.post(adres, json={"personel_id": kat_gorevlisi, "durum": "bakimda"}, headers=otel.resepsiyon_baslik)
+    assert r.status_code == 409 and r.get_json()["hata"]["kod"] == "gecersiz_durum"
+    # Misafir içerideyken günlük temizlik kaydedilir ama oda boşalmaz
+    r = client.post(adres, json={"personel_id": kat_gorevlisi}, headers=otel.resepsiyon_baslik)
+    assert r.status_code == 201 and _oda_durumu(cur, otel.oda201) == "dolu"
+
+
+@pytest.mark.parametrize("govde, durum", [
+    ({}, 400),                                         # personel_id eksik
+    ({"personel_id": 99102, "durum": "kirli"}, 400),   # geçersiz durum
+    ({"personel_id": 99103}, 400),                     # pasif kat görevlisi
+    ({"personel_id": 99101}, 400),                     # kat görevlisi değil (resepsiyon)
+])
+def test_temizlik_hatali_istekler_400(client, otel, kat_gorevlisi, govde, durum):
+    r = client.post(f"{API}/odalar/{otel.oda101}/temizlik", json=govde, headers=otel.resepsiyon_baslik)
+    assert r.status_code == durum
+
+
+def test_temizlik_yetki_ve_olmayan_oda(client, otel, kat_gorevlisi):
+    adres = f"{API}/odalar/{otel.oda101}/temizlik"
+    assert client.post(adres, json={"personel_id": kat_gorevlisi}, headers=otel.ayse_baslik).status_code == 403
+    assert client.post(adres, json={"personel_id": kat_gorevlisi}).status_code == 401
+    r = client.post(f"{API}/odalar/123456789/temizlik", json={"personel_id": kat_gorevlisi}, headers=otel.resepsiyon_baslik)
+    assert r.status_code == 404

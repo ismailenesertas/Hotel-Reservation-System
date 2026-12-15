@@ -1,5 +1,5 @@
 """
-Resepsiyon iş akışları: günlük liste, onay, check-in, ek hizmet, check-out.
+Resepsiyon iş akışları: günlük liste, onay, check-in, ek hizmet, check-out, temizlik kaydı.
 
 Bu işlemleri resepsiyon ve yönetici rolleri yapabilir. Kalıcı değişiklikler
 işlemi yapan kullanıcının kimliğiyle IslemLog'a düşer (transaction(kullanici_id)).
@@ -8,8 +8,10 @@ from datetime import date
 
 from app.errors import ApiHatasi
 from app.repositories import ek_hizmet_repository, konaklama_repository, oda_repository
-from app.repositories import rezervasyon_repository
+from app.repositories import rezervasyon_repository, temizlik_repository
 from app.utils.db import transaction
+
+TEMIZLIK_DURUMLARI = ("temizlendi", "kontrol_bekliyor", "bakimda")
 
 
 def _rezervasyon_yok():
@@ -49,6 +51,11 @@ def ek_hizmetler():
 def acik_konaklamalar():
     with transaction() as cur:
         return konaklama_repository.acik_konaklamalar(cur)
+
+
+def kat_gorevlileri():
+    with transaction() as cur:
+        return temizlik_repository.kat_gorevlileri(cur)
 
 
 # --------------------------------------------------------------------- işlemler
@@ -128,3 +135,25 @@ def check_out(kullanici, konaklama_id, odeme_turu):
         alinan = konaklama_repository.check_out(cur, konaklama_id, odeme_turu)
         tutar = konaklama_repository.tutar(cur, konaklama_id)
     return {"konaklama_id": konaklama_id, "alinan_odeme": alinan, "tutar": tutar}
+
+
+def temizlik_kaydet(kullanici, oda_id, personel_id, durum):
+    """
+    Kat görevlisinin temizlik / kontrol sonucunu kaydeder (TemizlikKaydi).
+
+    Oda durumunu Python değil, AFTER INSERT tetikleyicisi trg_temizlik_oda_durumu
+    değiştirir: check-out sonrası 'temizlikte' kalan oda 'temizlendi' kaydıyla yeniden
+    'bos' olur ve tekrar kiralanabilir. Oda FOR UPDATE ile kilitlenir; aynı anda
+    yapılan bir check-in bu işlemin bitmesini bekler.
+    """
+    with transaction(kullanici_id=kullanici["id"]) as cur:
+        oda = oda_repository.kilitle(cur, oda_id)
+        if oda is None:
+            raise ApiHatasi("Oda bulunamadı", durum=404, kod="bulunamadi")
+        if durum == "bakimda" and oda["durum"] == "dolu":
+            raise _durum_hatasi(f"Oda {oda['oda_no']} şu anda dolu; misafir çıkmadan bakıma alınamaz")
+        if not temizlik_repository.kat_gorevlisi_mi(cur, personel_id):
+            raise ApiHatasi("Temizlik kaydı için aktif bir kat görevlisi seçin", durum=400, kod="gecersiz_alan")
+        kayit = temizlik_repository.ekle(cur, oda_id, personel_id, durum)
+        guncel = temizlik_repository.oda_durumu(cur, oda_id)
+    return {"temizlik": kayit, "onceki_durum": oda["durum"], "oda": guncel}

@@ -11,6 +11,8 @@ GET  /api/resepsiyon/konaklamalar                      : otelde kalanlar (açık
 POST /api/resepsiyon/konaklamalar/<id>/hizmetler       : hesaba ek hizmet yaz
 GET  /api/resepsiyon/konaklamalar/<id>/tutar           : sp_konaklama_tutari + hizmet kalemleri
 POST /api/resepsiyon/konaklamalar/<id>/check-out       : sp_checkout (TRANSACTION)
+GET  /api/resepsiyon/kat-gorevlileri                   : temizlik kaydı için aktif kat görevlileri
+POST /api/resepsiyon/odalar/<id>/temizlik              : TemizlikKaydi (trigger 008: temizlikte -> bos)
 """
 from flask import Blueprint, jsonify, request
 
@@ -42,6 +44,23 @@ def bugun():
 @rol_gerekli(*PERSONEL)
 def odalar():
     return jsonify(servis.oda_durumlari()), 200
+
+
+@resepsiyon_bp.get("/kat-gorevlileri")
+@rol_gerekli(*PERSONEL)
+def kat_gorevlileri():
+    return jsonify(servis.kat_gorevlileri()), 200
+
+
+@resepsiyon_bp.post("/odalar/<int:oda_id>/temizlik")
+@rol_gerekli(*PERSONEL)
+def temizlik(oda_id):
+    veri = d.json_govdesi()
+    d.zorunlu_alanlar(veri, ["personel_id"])
+    durum = d.secenek(veri, "durum", servis.TEMIZLIK_DURUMLARI) if "durum" in veri else "temizlendi"
+    sonuc = servis.temizlik_kaydet(aktif_kullanici(), oda_id,
+                                   personel_id=d.tamsayi(veri, "personel_id", en_az=1), durum=durum)
+    return jsonify(sonuc), 201
 
 
 @resepsiyon_bp.get("/rezervasyonlar")

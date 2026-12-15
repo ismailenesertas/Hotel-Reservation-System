@@ -269,6 +269,76 @@ paths:
               schema: {type: array, items: {$ref: "#/components/schemas/OdaDurumu"}}
         "403": {$ref: "#/components/responses/Yetkisiz"}
 
+  /api/resepsiyon/kat-gorevlileri:
+    get:
+      tags: [Resepsiyon]
+      summary: Temizlik kaydı için seçilebilecek aktif kat görevlileri
+      security: [{bearerAuth: []}]
+      responses:
+        "200":
+          description: Liste
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: {type: integer}
+                    ad: {type: string}
+                    soyad: {type: string}
+                    ad_soyad: {type: string, example: "Murat Koç"}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+
+  /api/resepsiyon/odalar/{oda_id}/temizlik:
+    post:
+      tags: [Resepsiyon]
+      summary: Temizlik / kontrol kaydı (TemizlikKaydi — trigger trg_temizlik_oda_durumu)
+      description: |
+        Oda durumunu AFTER INSERT tetikleyicisi değiştirir:
+        `temizlendi` → oda 'temizlikte' veya 'bakimda' ise 'bos' olur (check-out sonrası oda yeniden kiralanabilir);
+        `bakimda` → oda 'bakimda' olur (dolu odada 409); `kontrol_bekliyor` → durum değişmez.
+        Misafir içerideyken yapılan günlük temizlik odayı boşaltmaz.
+      security: [{bearerAuth: []}]
+      parameters: [{name: oda_id, in: path, required: true, schema: {type: integer}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [personel_id]
+              properties:
+                personel_id: {type: integer, description: Aktif kat görevlisinin personel id'si, example: 4}
+                durum: {type: string, enum: [temizlendi, kontrol_bekliyor, bakimda], default: temizlendi}
+      responses:
+        "201":
+          description: Kaydedildi; odanın önceki ve yeni durumu döner
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  temizlik:
+                    type: object
+                    properties:
+                      id: {type: integer}
+                      oda_id: {type: integer}
+                      personel_id: {type: integer}
+                      tarih: {type: string, format: date-time}
+                      durum: {type: string}
+                  onceki_durum: {type: string, example: temizlikte}
+                  oda:
+                    type: object
+                    properties:
+                      oda_id: {type: integer}
+                      oda_no: {type: string}
+                      durum: {type: string, example: bos}
+        "400": {$ref: "#/components/responses/GecersizIstek"}
+        "403": {$ref: "#/components/responses/Yetkisiz"}
+        "404": {$ref: "#/components/responses/Bulunamadi"}
+        "409": {$ref: "#/components/responses/GecersizDurum"}
+
   /api/resepsiyon/rezervasyonlar:
     get:
       tags: [Resepsiyon]

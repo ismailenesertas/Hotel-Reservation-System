@@ -2173,9 +2173,150 @@
               }
             }
           ]
+        },
+        {
+          "name": "19 Kat görevlileri (temizliği yapacak personel)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resepsiyon/kat-gorevlileri",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resepsiyon",
+                "kat-gorevlileri"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resepsiyon_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const liste = pm.response.json();",
+                  "pm.test('En az bir aktif kat görevlisi var', () => pm.expect(liste.length).to.be.above(0));",
+                  "pm.collectionVariables.set('senaryo_kat_gorevlisi_id', liste[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 TEMİZLİK: kayıt eklenince oda 'boş' olur (trigger trg_temizlik_oda_durumu)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resepsiyon/odalar/{{senaryo_oda_id}}/temizlik",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resepsiyon",
+                "odalar",
+                "{{senaryo_oda_id}}",
+                "temizlik"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personel_id\": {{senaryo_kat_gorevlisi_id}},\n  \"durum\": \"temizlendi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resepsiyon_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('Önceki durum temizlikte', () => pm.expect(j.onceki_durum).to.eql('temizlikte'));",
+                  "pm.test('Oda artık boş', () => pm.expect(j.oda.durum).to.eql('bos'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 Oda yeniden kiralanabilir: 'boş' (VIEW 2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resepsiyon/odalar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resepsiyon",
+                "odalar"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{resepsiyon_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const oda = pm.response.json().find(o => o.oda_no === pm.collectionVariables.get('senaryo_oda_no'));",
+                  "pm.test('Oda boş ve son temizlik kaydı görünüyor', () => { pm.expect(oda.durum).to.eql('bos'); pm.expect(oda.son_temizleyen).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
         }
       ],
-      "description": "Örnek veri yüklü ve örnek hesaplar oluşturulmuş olmalı. Klasörü Runner ile çalıştırın. Bu senaryo veritabanına gerçek bir rezervasyon, konaklama ve ödeme ekler."
+      "description": "Örnek veri yüklü ve örnek hesaplar oluşturulmuş olmalı. Klasörü Runner ile çalıştırın. Bu senaryo veritabanına gerçek bir rezervasyon, konaklama, ödeme ve temizlik kaydı ekler. Son adımlar oda yaşam döngüsünü tamamlar: boş → dolu → temizlikte → boş."
     }
   ]
 }
