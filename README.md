@@ -140,6 +140,8 @@ Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekle
 | POST | `/api/resepsiyon/konaklamalar/<id>/hizmetler` | resepsiyon, yonetici | Hesaba ek hizmet yazma |
 | GET | `/api/resepsiyon/konaklamalar/<id>/tutar` | resepsiyon, yonetici | `sp_konaklama_tutari` + hizmet kalemleri |
 | POST | `/api/resepsiyon/konaklamalar/<id>/check-out` | resepsiyon, yonetici | `sp_checkout` — tek transaction; hata olursa **ROLLBACK** |
+| GET | `/api/resepsiyon/kat-gorevlileri` | resepsiyon, yonetici | Temizlik kaydı için aktif kat görevlileri |
+| POST | `/api/resepsiyon/odalar/<id>/temizlik` | resepsiyon, yonetici | `TemizlikKaydi` → `temizlendi`: oda `temizlikte` → `bos` (trigger 008); `bakimda`: oda bakıma alınır |
 | GET, POST | `/api/yonetici/<kaynak>` | yonetici | Liste / ekle |
 | GET, PUT, DELETE | `/api/yonetici/<kaynak>/<id>` | yonetici | Getir / güncelle / sil |
 | GET | `/api/yonetici/raporlar/aylik?yil=&ay=` | yonetici | `sp_aylik_rapor` (PROCEDURE) |
@@ -154,7 +156,7 @@ Hatalar her zaman `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
 - **Swagger (OpenAPI 3):** sunucu çalışırken `http://127.0.0.1:5000/apidocs/` — uç noktalar tarayıcıdan denenebilir. Girişten aldığınız `access_token` değerini **Authorize** düğmesine yapıştırın. Tanım: [`backend/app/api_dokumani.yaml`](backend/app/api_dokumani.yaml); kodla birebir uyumu `test_api_dokumani.py` ile denetlenir.
 - **Postman:** [`postman/`](postman/) klasöründeki koleksiyonu ve `Otel - Yerel` ortamını içe aktarın, ortamdaki `sifre` değişkenine örnek hesapların parolasını yazın.
   - `1. Kimlik` klasöründeki giriş istekleri token'ları otomatik saklar.
-  - `6. Video senaryosu` klasörü Runner ile sırayla çalıştırıldığında **çakışan rezervasyon (409)**, **kapasite aşımı (400)**, **check-in → oda dolu**, **başarısız check-out → ROLLBACK** ve **başarılı check-out → oda temizlikte** adımlarını otomatik kontrollerle gösterir. Senaryo veritabanına gerçek bir rezervasyon, konaklama ve ödeme ekler.
+  - `6. Video senaryosu` klasörü Runner ile sırayla çalıştırıldığında **çakışan rezervasyon (409)**, **kapasite aşımı (400)**, **check-in → oda dolu**, **başarısız check-out → ROLLBACK** ve **başarılı check-out → oda temizlikte** ve **temizlik kaydı → oda yeniden boş** adımlarını otomatik kontrollerle gösterir. Senaryo veritabanına gerçek bir rezervasyon, konaklama, ödeme ve temizlik kaydı ekler.
   - Komut satırından: `npx newman run postman/Otel_API.postman_collection.json -e postman/Otel_Yerel.postman_environment.json --env-var "sifre=<parola>"`
 
 Örnek hesaplar (örnek veri yüklendikten sonra; parolayı siz belirlersiniz, repoya yazılmaz):
@@ -175,13 +177,15 @@ Sunucu çalışırken `http://127.0.0.1:5000/` adresini açın.
 | Rezervasyonlarım (iptal) | `/misafir/rezervasyonlarim` | misafir |
 | Konaklamalarım (tutar dökümü) | `/misafir/konaklamalarim` | misafir |
 | Günlük işlemler: bugünkü giriş/çıkışlar (View 1), onay, check-in | `/resepsiyon` | resepsiyon, yonetici |
-| Oda durumu panosu (View 2) | `/resepsiyon/odalar` | resepsiyon, yonetici |
+| Oda durumu panosu (View 2) + temizlik / bakım kaydı | `/resepsiyon/odalar` | resepsiyon, yonetici |
 | Otelde kalanlar | `/resepsiyon/konaklamalar` | resepsiyon, yonetici |
 | Konaklama hesabı: ek hizmet, tutar, check-out (`sp_checkout`) | `/resepsiyon/hesap?id=` | resepsiyon, yonetici |
-| Raporlar: aylık doluluk/gelir (`sp_aylik_rapor`) + 12 aylık Chart.js grafiği | `/yonetici` | yonetici |
-| Tanımlar: oda tipi, oda, sezon fiyatı, ek hizmet, personel (ekle/düzenle/sil) | `/yonetici/tanimlar` | yonetici |
+| Raporlar: aylık doluluk/gelir (`sp_aylik_rapor`), 12 aylık Chart.js grafiği, yıllık özet, aylık döküm tablosu (CSV) | `/yonetici` | yonetici |
+| Tanımlar: oda tipi, oda, sezon fiyatı, ek hizmet, personel (ekle/düzenle/sil, tabloda arama) | `/yonetici/tanimlar` | yonetici |
 
 Sayfaları Jinja2 çizer, veriyi sayfanın JavaScript'i REST API'den (JWT ile) alır; böylece ekran ile API aynı iş kurallarını kullanır.
+Misafir sayfaları üst menülü, fotoğraflı bir tasarım kullanır; resepsiyon ve yönetici sayfaları yan menülü panel düzenindedir (`templates/panel.html`).
+Fotoğraflar yerel olarak `backend/app/static/img/` altındadır; kaynakları ve lisansları (CC BY-SA 4.0): [`KAYNAKLAR.txt`](backend/app/static/img/KAYNAKLAR.txt).
 Güvenlik: veriler her zaman `textContent` ile yazılır (XSS'e karşı) ve sayfalar `Content-Security-Policy: default-src 'self'` ile korunur.
 Bootstrap 5.3.9 ve Chart.js 4.6.2 projeye dahildir ([`backend/app/static/vendor/`](backend/app/static/vendor/)); internet bağlantısı gerekmez.
 

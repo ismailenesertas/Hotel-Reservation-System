@@ -45,7 +45,7 @@ Tasarımın temel ilkesi: **iş kuralları veritabanındadır.** Sistemin en ön
 | REST uç noktası | 32 adres, 47 işlem (GET/POST/PUT/DELETE) |
 | Web sayfası | 11 (3 rol) |
 | Örnek veri | 20 oda, 50 misafir, 595 rezervasyon |
-| Otomatik test | 189 SQL + 221 pytest + 29 uçtan uca tarayıcı + 63 Postman kontrolü |
+| Otomatik test | 189 SQL + 230 pytest + 29 uçtan uca tarayıcı + 70 Postman kontrolü |
 | Commit | 110'dan fazla, küçük ve konuya göre ayrılmış |
 
 ---
@@ -242,7 +242,7 @@ UNIQUE kısıtlarının kendiliğinden oluşturduğu indekslerle aynı sütunlar
 | Kimlik | `POST /api/auth/kayit`, `POST /api/auth/giris`, `GET /api/auth/ben` | Misafir + Kullanıcı tek transaction'da |
 | Oda arama | `GET /api/odalar/bos?giris=&cikis=` | **sp_bos_odalar** |
 | Misafir | `POST /api/rezervasyonlar`, `POST /api/rezervasyonlar/<id>/iptal`, `GET /api/konaklamalar/benim` | trigger 1, kapasite trigger'ı, **sp_konaklama_tutari** |
-| Resepsiyon | `GET /api/resepsiyon/bugun`, `/odalar`, `POST .../check-in`, `POST .../check-out` | **View 1**, **View 2**, trigger 2, **sp_checkout** |
+| Resepsiyon | `GET /api/resepsiyon/bugun`, `/odalar`, `POST .../check-in`, `POST .../check-out`, `POST /api/resepsiyon/odalar/<id>/temizlik` | **View 1**, **View 2**, trigger 2, **sp_checkout**, temizlik trigger'ı |
 | Yönetici | `GET/POST/PUT/DELETE /api/yonetici/<kaynak>[/<id>]`, `GET /api/yonetici/raporlar/aylik` | **sp_aylik_rapor**, sezon trigger'ı |
 
 **API dokümantasyonu:** Swagger (OpenAPI 3) `http://127.0.0.1:5000/apidocs/` ve Postman koleksiyonu (`postman/`). Bir test, Swagger tanımındaki adreslerle koddaki rotaların birebir aynı olduğunu; bir diğeri Postman koleksiyonundaki her isteğin var olan bir uç noktaya gittiğini denetler.
@@ -266,7 +266,7 @@ Rezervasyonlarım (iptal): [02_rezervasyonlarim.png](ekran_goruntuleri/02_rezerv
 **Günlük işlemler** — bugünkü giriş/çıkışlar `vw_bugun_giris_cikis`'ten; onay ve check-in düğmeleri.
 ![Günlük işlemler](ekran_goruntuleri/04_resepsiyon_gunluk.png)
 
-**Oda durumu panosu** — `vw_oda_durumu`: güncel durum, son temizlik tarihi, odadaki misafir.
+**Oda durumu panosu** — `vw_oda_durumu`: güncel durum, son temizlik tarihi, odadaki misafir. Temizlikteki oda için "Temizlik kaydı", boş oda için "Bakıma al" düğmesi `TemizlikKaydi`'na kayıt ekler; oda durumunu `trg_temizlik_oda_durumu` değiştirir.
 ![Oda durumu](ekran_goruntuleri/05_oda_durumu.png)
 
 **Konaklama hesabı ve check-out** — ek hizmet ekleme, tutar dökümü, `sp_checkout` ile check-out.
@@ -275,10 +275,10 @@ Rezervasyonlarım (iptal): [02_rezervasyonlarim.png](ekran_goruntuleri/02_rezerv
 Otelde kalanlar: [06_otelde_kalanlar.png](ekran_goruntuleri/06_otelde_kalanlar.png)
 
 ### Yönetici
-**Raporlar** — `sp_aylik_rapor` özet kartları ve 12 aylık doluluk/gelir grafiği (Chart.js, ek puan maddesi).
+**Raporlar** — `sp_aylik_rapor` özet kartları, 12 aylık doluluk/gelir grafiği (Chart.js, ek puan maddesi), anlık oda durumu grafiği (`vw_oda_durumu`), yıllık özet ve CSV olarak indirilebilen aylık döküm tablosu.
 ![Raporlar](ekran_goruntuleri/08_yonetici_raporlar.png)
 
-**Tanımlar** — oda tipi, oda, sezon fiyatı, ek hizmet ve personel için ekle/düzenle/sil.
+**Tanımlar** — oda tipi, oda, sezon fiyatı, ek hizmet ve personel için ekle/düzenle/sil; tabloda arama.
 ![Tanımlar](ekran_goruntuleri/09_yonetici_tanimlar.png)
 
 Swagger dokümantasyonu: [10_swagger.png](ekran_goruntuleri/10_swagger.png)
@@ -291,9 +291,9 @@ Swagger dokümantasyonu: [10_swagger.png](ekran_goruntuleri/10_swagger.png)
 |---|---|---:|---|---|
 | Veritabanı | SQL (`database/tests/`) | **189** | Her kısıt, trigger, prosedür, view; her test `ROLLBACK` ile biter | `psql -f database/tests/run_all.sql` |
 | Örnek veri | SQL | 15 | Örnek verinin iş kurallarıyla tutarlılığı | `psql -f database/tests/seed_kontrol.sql` |
-| Backend | pytest (`backend/tests/`) | **221** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
+| Backend | pytest (`backend/tests/`) | **230** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
 | Arayüz | Uçtan uca (başsız Edge, `e2e/`) | **29** | Üç rolün ekranları gerçek tarayıcıda; konsol ve CSP hataları | `e2e\calistir.ps1` |
-| API | Postman / newman | **63** kontrol, 50 istek | Uç noktalar ve video senaryosu | `npx newman run postman/...` |
+| API | Postman / newman | **70** kontrol, 53 istek | Uç noktalar ve video senaryosu | `npx newman run postman/...` |
 
 Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `otel_db_test` veritabanında çalışır ve her test sonunda değişiklikleri geri alır.
 
@@ -326,6 +326,8 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | T21 | İndeksli / indekssiz sorgu | İndeksli sorgu yüzlerce kat hızlı | `indeks_karsilastirma.sql` | ✅ |
 | T22 | Algoritmaya uymayan TC numarasıyla kayıt | 400 (API) ve CHECK ihlali (veritabanı) | `018_kimlik_no_test.sql`, `test_auth.py`, `test_hatalar.py` | ✅ |
 | T23 | Kayıt / profil yanıtında TC numarası | Maskelenmiş (`123******50`), veritabanında tam | `test_auth.py` | ✅ |
+| T24 | Check-out sonrası temizlik kaydı | Oda `temizlikte` → `bos`, yeniden kiralanabilir | `008_...test.sql`, `test_check_out_sonrasi_temizlik_odayi_bosaltir`, Postman 19-21 | ✅ |
+| T25 | Misafir içerideyken bakıma alma | Reddedilir (409); günlük temizlik odayı boşaltmaz | `test_dolu_oda_temizlik_kurallari` | ✅ |
 
 ---
 
