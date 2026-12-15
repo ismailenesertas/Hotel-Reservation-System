@@ -1,38 +1,68 @@
-{% extends "base.html" %}
+{% extends "panel.html" %}
+{% block baslik_eylemleri %}
+<span class="small text-muted" id="bugunTarihi"></span>
+<button class="btn btn-sm btn-outline-primary" id="yenile" type="button">Yenile</button>
+{% endblock %}
+
 {% block icerik %}
 <div data-icerik>
-  <p class="text-muted">
-    Bugünkü hareketler <code>vw_bugun_giris_cikis</code> görünümünden gelir. Check-in yapılınca oda durumu
-    veritabanı tetikleyicisiyle <strong>dolu</strong> olur.
-    <button class="btn btn-sm btn-outline-secondary ms-2" id="yenile" type="button">Yenile</button>
-  </p>
+  <!-- İstatistik kartları: vw_bugun_giris_cikis, bekleyen rezervasyonlar ve vw_oda_durumu sayıları -->
+  <div class="row g-3 mb-4" id="gunlukOzet"></div>
 
-  <div class="card kart-golge mb-4">
-    <div class="card-header fw-semibold">Bugün giriş yapacaklar</div>
-    <div class="table-responsive">
-      <table class="table table-hover mb-0">
-        <thead class="table-light">
-          <tr><th>Misafir</th><th>Telefon</th><th>Oda</th><th>Tarihler</th><th class="text-center">Kişi</th><th>Durum</th><th></th></tr>
-        </thead>
-        <tbody id="girisler"></tbody>
-      </table>
+  <div class="row g-4 mb-4">
+    <div class="col-xl-8">
+      <div class="card panel-karti h-100">
+        <div class="card-header">
+          <h2>Bugün giriş yapacaklar</h2>
+          <span class="sayac" id="girisSayaci">–</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr><th>Misafir</th><th>Oda</th><th>Tarihler</th><th class="text-center">Kişi</th><th>Durum</th><th></th></tr>
+            </thead>
+            <tbody id="girisler"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-4">
+      <div class="card panel-karti h-100">
+        <div class="card-header">
+          <h2>Oda doluluğu</h2>
+          <a class="small" href="/resepsiyon/odalar">Oda durumu →</a>
+        </div>
+        <div class="card-body">
+          <div class="grafik-kutu">
+            <canvas id="odaGrafigi" role="img" aria-label="Oda durumlarının dağılımı (vw_oda_durumu)"></canvas>
+          </div>
+          <ul class="grafik-lejant" id="odaLejanti"></ul>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="card kart-golge mb-4">
-    <div class="card-header fw-semibold">Bugün çıkış yapacaklar</div>
+  <div class="card panel-karti mb-4">
+    <div class="card-header">
+      <h2>Bugün çıkış yapacaklar</h2>
+      <span class="sayac" id="cikisSayaci">–</span>
+    </div>
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead class="table-light">
-          <tr><th>Misafir</th><th>Telefon</th><th>Oda</th><th>Tarihler</th><th class="text-center">Kişi</th><th>Durum</th><th></th></tr>
+          <tr><th>Misafir</th><th>Oda</th><th>Tarihler</th><th class="text-center">Kişi</th><th>Durum</th><th></th></tr>
         </thead>
         <tbody id="cikislar"></tbody>
       </table>
     </div>
   </div>
 
-  <div class="card kart-golge">
-    <div class="card-header fw-semibold">Onay bekleyen rezervasyonlar</div>
+  <div class="card panel-karti">
+    <div class="card-header">
+      <h2>Onay bekleyen rezervasyonlar</h2>
+      <span class="sayac" id="bekleyenSayaci">–</span>
+    </div>
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead class="table-light">
@@ -42,5 +72,15 @@
       </table>
     </div>
   </div>
+
+  <p class="small text-muted mt-3 mb-0">
+    Bugünkü hareketler <code>vw_bugun_giris_cikis</code>, oda doluluğu <code>vw_oda_durumu</code> görünümünden gelir.
+    Check-in yapılınca oda durumu veritabanı tetikleyicisiyle (<code>trg_konaklama_oda_durumu</code>)
+    <strong>dolu</strong> olur.
+  </p>
 </div>
+{% endblock %}
+
+{% block ek_betikler %}
+<script src="{{ url_for('static', filename='vendor/chartjs-4.6.2/chart.umd.min.js') }}"></script>
 {% endblock %}

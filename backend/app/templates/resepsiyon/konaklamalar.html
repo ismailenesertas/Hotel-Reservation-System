@@ -1,13 +1,28 @@
-{% extends "base.html" %}
+{% extends "panel.html" %}
+{% block baslik_eylemleri %}
+<input type="search" class="form-control form-control-sm w-auto" id="kalanArama" placeholder="Oda, misafir veya telefon ara"
+       aria-label="Oda, misafir veya telefona göre ara">
+{% endblock %}
+
 {% block icerik %}
-<div class="card kart-golge" data-icerik>
-  <div class="table-responsive">
-    <table class="table table-hover mb-0">
-      <thead class="table-light">
-        <tr><th>Oda</th><th>Misafir</th><th>Telefon</th><th>Giriş</th><th>Planlanan çıkış</th><th class="text-center">Kişi</th><th></th></tr>
-      </thead>
-      <tbody id="konaklamalar"></tbody>
-    </table>
+<div data-icerik>
+  <div class="row g-3 mb-4" id="kalanOzeti"></div>
+
+  <div class="card panel-karti">
+    <div class="card-header">
+      <h2>Açık konaklamalar</h2>
+      <span class="sayac" id="kalanSayaci">–</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr><th>Oda</th><th>Misafir</th><th>Giriş</th><th>Planlanan çıkış</th><th class="text-center">Kişi</th><th></th></tr>
+        </thead>
+        <tbody id="konaklamalar"></tbody>
+      </table>
+    </div>
   </div>
+  <p class="small text-muted mt-3 mb-0">Check-in yapılmış ve henüz check-out yapılmamış konaklamalar
+    (<code>Konaklama.gercek_cikis_zamani IS NULL</code>). Hesap ve check-out için satırdaki düğmeyi kullanın.</p>
 </div>
 {% endblock %}

@@ -85,6 +85,34 @@
   Otel.odaFotografi = (tipAdi, sinif) =>
     Otel.el('img', { src: Otel.odaGorseli(tipAdi), alt: `${tipAdi || 'Oda'} fotoğrafı`, class: sinif, loading: 'lazy' });
 
+  /**
+   * Panel istatistik kartı (sütun içinde).
+   * renk: 'lacivert' | 'altin' | 'yesil' | 'kirmizi' | 'turuncu' (otel.css: .istatistik-<renk>)
+   */
+  Otel.istatistikKarti = (etiket, deger, alt, renk) =>
+    Otel.el('div', { class: 'col-6 col-xl-3' },
+      Otel.el('div', { class: `istatistik istatistik-${renk || 'lacivert'}` },
+        Otel.el('div', { class: 'istatistik-etiket' }, etiket),
+        Otel.el('div', { class: 'istatistik-deger' }, deger),
+        alt ? Otel.el('div', { class: 'istatistik-alt' }, alt) : null));
+
+  /** Tablolarda misafir adı: baş harf yuvarlağı + ad (+ isteğe bağlı alt satır, ör. telefon). */
+  Otel.misafirHucre = function (ad, alt) {
+    const harfler = String(ad || '?').trim().split(/\s+/).slice(0, 2)
+      .map((p) => p.charAt(0).toLocaleUpperCase('tr-TR')).join('');
+    return Otel.el('div', { class: 'misafir-hucre' },
+      Otel.el('span', { class: 'bas-harf', 'aria-hidden': 'true' }, harfler),
+      Otel.el('div', {},
+        Otel.el('div', { class: 'fw-semibold' }, ad),
+        alt ? Otel.el('div', { class: 'small text-muted' }, alt) : null));
+  };
+
+  /** Oda hücresi: "Oda 101" + tip. */
+  Otel.odaHucre = (odaNo, tip) =>
+    Otel.el('div', {},
+      Otel.el('div', { class: 'fw-semibold' }, `Oda ${odaNo}`),
+      Otel.el('div', { class: 'small text-muted text-capitalize' }, tip));
+
   /** Liste boşken gösterilen kutu. */
   Otel.bosDurum = (metin) => Otel.el('div', { class: 'col-12' }, Otel.el('div', { class: 'bos-durum' }, metin));
 
@@ -118,9 +146,11 @@
     document.querySelectorAll('[data-rol]').forEach((oge) => {
       oge.classList.toggle('d-none', !oge.dataset.rol.split(' ').includes(rol));
     });
-    // Bulunulan sayfanın menü bağlantısını vurgula
-    document.querySelectorAll('.ust-menu .nav-link[href]').forEach((baglanti) => {
-      if (baglanti.getAttribute('href') === window.location.pathname) {
+    // Bulunulan sayfanın menü bağlantısını vurgula (hesap sayfası "Otelde Kalanlar"ın alt sayfasıdır)
+    const ALT_SAYFALAR = { '/resepsiyon/hesap': '/resepsiyon/konaklamalar' };
+    const yol = ALT_SAYFALAR[window.location.pathname] || window.location.pathname;
+    document.querySelectorAll('.ust-menu .nav-link[href], .yan-menu .yan-baglanti[href]').forEach((baglanti) => {
+      if (baglanti.getAttribute('href') === yol) {
         baglanti.classList.add('active');
         baglanti.setAttribute('aria-current', 'page');
       }

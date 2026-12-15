@@ -1,0 +1,76 @@
+{#
+  Personel panelleri (resepsiyon ve yönetici) için yan menülü düzen.
+  Geniş ekranda yan menü solda sabit durur; küçük ekranda "Menü" düğmesiyle açılan
+  bir çekmeceye (Bootstrap offcanvas-lg) dönüşür. Bağlantıların görünürlüğü yine
+  data-rol ile ortak.js tarafından ayarlanır.
+#}
+{% extends "base.html" %}
+{% block govde_sinifi %}panel-govde{% endblock %}
+
+{% block yerlesim %}
+<div class="panel-duzen">
+  <aside class="offcanvas-lg offcanvas-start yan-menu" tabindex="-1" id="yanMenu" aria-labelledby="yanMenuBaslik">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h6 mb-0" id="yanMenuBaslik">Panel menüsü</h2>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#yanMenu"
+              aria-label="Kapat"></button>
+    </div>
+    <div class="offcanvas-body flex-column">
+      <p class="yan-menu-baslik d-none" data-rol="resepsiyon yonetici">Resepsiyon</p>
+      <nav class="nav flex-column">
+        <a class="yan-baglanti d-none" data-rol="resepsiyon yonetici" href="/resepsiyon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Günlük İşlemler
+        </a>
+        <a class="yan-baglanti d-none" data-rol="resepsiyon yonetici" href="/resepsiyon/odalar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11"/><path d="M9 20v-6h6v6"/></svg>
+          Oda Durumu
+        </a>
+        <a class="yan-baglanti d-none" data-rol="resepsiyon yonetici" href="/resepsiyon/konaklamalar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3 2.4 3.5 5.2"/></svg>
+          Otelde Kalanlar
+        </a>
+      </nav>
+
+      <p class="yan-menu-baslik d-none" data-rol="yonetici">Yönetim</p>
+      <nav class="nav flex-column">
+        <a class="yan-baglanti d-none" data-rol="yonetici" href="/yonetici">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          Raporlar
+        </a>
+        <a class="yan-baglanti d-none" data-rol="yonetici" href="/yonetici/tanimlar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+          Tanımlar
+        </a>
+      </nav>
+
+      <div class="yan-menu-alt">
+        <a class="yan-baglanti" href="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          Misafir sitesine dön
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="panel-icerik">
+    {% block sayfa_basligi %}
+    <header class="panel-basligi">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#yanMenu" aria-controls="yanMenu">Menü</button>
+        <div>
+          <p class="ust-etiket koyu mb-1">{% block bolum_adi %}Resepsiyon paneli{% endblock %}</p>
+          <h1 class="h3 mb-0">{{ baslik }}</h1>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">{% block baslik_eylemleri %}{% endblock %}</div>
+    </header>
+    {% block alt_baslik %}{% endblock %}
+    {% endblock %}
+    <!-- Sayfa mesajları (başarı / hata) buraya yazılır -->
+    <div id="mesajlar" aria-live="polite"></div>
+    {% block icerik %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

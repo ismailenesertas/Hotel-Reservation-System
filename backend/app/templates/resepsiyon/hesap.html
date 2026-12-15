@@ -1,17 +1,24 @@
-{% extends "base.html" %}
+{% extends "panel.html" %}
+{% block baslik_eylemleri %}
+<a class="btn btn-sm btn-outline-secondary" href="/resepsiyon/konaklamalar">← Otelde kalanlar</a>
+{% endblock %}
+
 {% block icerik %}
 <div class="row g-4" data-icerik>
   <div class="col-lg-7">
-    <div class="card kart-golge mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span class="fw-semibold" id="konaklamaBasligi">Konaklama</span>
+    <div class="card panel-karti mb-4">
+      <div class="card-header">
+        <h2 id="konaklamaBasligi">Konaklama</h2>
         <span id="konaklamaDurumu"></span>
       </div>
       <div class="card-body small" id="konaklamaBilgisi"></div>
     </div>
 
-    <div class="card kart-golge">
-      <div class="card-header fw-semibold">Ek hizmetler</div>
+    <div class="card panel-karti">
+      <div class="card-header">
+        <h2>Ek hizmetler</h2>
+        <span class="small text-muted">KonaklamaHizmeti</span>
+      </div>
       <div class="table-responsive">
         <table class="table mb-0">
           <thead class="table-light">
@@ -39,8 +46,11 @@
   </div>
 
   <div class="col-lg-5">
-    <div class="card kart-golge">
-      <div class="card-header fw-semibold">Hesap dökümü <span class="text-muted fw-normal small">(sp_konaklama_tutari)</span></div>
+    <div class="card panel-karti">
+      <div class="card-header">
+        <h2>Hesap dökümü</h2>
+        <span class="small text-muted">sp_konaklama_tutari</span>
+      </div>
       <div class="card-body" id="tutar"></div>
       <div class="card-body border-top" id="checkoutAlani">
         <form id="checkoutFormu">
@@ -52,7 +62,7 @@
           <button type="submit" class="btn btn-danger w-100">Ödemeyi al ve check-out yap</button>
           <p class="small text-muted mt-2 mb-0">
             Konaklama kapatma, ödeme ve oda durumu tek transaction'da (<code>sp_checkout</code>) yapılır;
-            bir adım başarısız olursa hiçbiri kaydedilmez.
+            bir adım başarısız olursa hiçbiri kaydedilmez (ROLLBACK).
           </p>
         </form>
       </div>

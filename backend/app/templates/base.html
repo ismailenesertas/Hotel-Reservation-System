@@ -47,6 +47,8 @@
 
   {% block ust_alan %}{% endblock %}
 
+  {# yerlesim: panel.html bu bloğu yan menülü düzenle değiştirir #}
+  {% block yerlesim %}
   <main class="container pb-5 {% block ana_sinifi %}pt-4{% endblock %}">
     {% block sayfa_basligi %}
     <header class="sayfa-basligi">
@@ -87,6 +89,7 @@
       </div>
     </div>
   </footer>
+  {% endblock %}
 
   <script src="{{ url_for('static', filename='vendor/bootstrap-5.3.9/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>

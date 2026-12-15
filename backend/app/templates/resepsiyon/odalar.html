@@ -1,10 +1,23 @@
-{% extends "base.html" %}
+{% extends "panel.html" %}
+{% block baslik_eylemleri %}
+<button class="btn btn-sm btn-outline-primary" id="yenile" type="button">Yenile</button>
+{% endblock %}
+
 {% block icerik %}
 <div data-icerik>
-  <p class="text-muted">
-    Odaların güncel durumu ve son temizlik tarihi <code>vw_oda_durumu</code> görünümünden gelir.
-  </p>
-  <div class="d-flex flex-wrap gap-2 mb-3" id="filtreler" role="group" aria-label="Duruma göre filtrele"></div>
+  <div class="row g-3 mb-4" id="odaOzeti"></div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2 filtre-grubu" id="filtreler" role="group" aria-label="Duruma göre filtrele"></div>
+    <input type="search" class="form-control form-control-sm w-auto" id="odaArama" placeholder="Oda no veya misafir ara"
+           aria-label="Oda numarası veya misafir adına göre ara">
+  </div>
+
   <div class="row g-3" id="odalar"></div>
+
+  <p class="small text-muted mt-3 mb-0">
+    Odaların güncel durumu, içerideki misafir ve son temizlik bilgisi <code>vw_oda_durumu</code> görünümünden gelir.
+    Durumu check-in/check-out ve temizlik tetikleyicileri değiştirir.
+  </p>
 </div>
 {% endblock %}

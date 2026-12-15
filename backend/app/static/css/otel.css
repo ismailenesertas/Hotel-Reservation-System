@@ -385,6 +385,10 @@ h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
 }
 
 /* ------------------------------------------------------------------ tablolar */
+.table {
+  --bs-table-bg: #fff;   /* sayfa zemini krem; tablo satırları beyaz */
+}
+
 .table td,
 .table th {
   vertical-align: middle;
@@ -443,6 +447,308 @@ h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
   letter-spacing: 0.12em;
   color: var(--otel-altin);
   margin-bottom: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ personel paneli */
+.panel-govde {
+  background: #f3f1ec;
+}
+
+.panel-duzen {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+}
+
+.panel-icerik {
+  flex: 1 1 auto;
+  min-width: 0;            /* geniş tablolar flex içinde taşmasın */
+  padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 3rem;
+}
+
+/* Geniş ekranda üst menüdeki sayfa bağlantıları yan menüde olduğu için gizlenir */
+@media (min-width: 992px) {
+  .panel-govde .ust-menu .navbar-nav.me-auto {
+    display: none;
+  }
+}
+
+.yan-menu {
+  --bs-offcanvas-bg: var(--otel-lacivert);
+  --bs-offcanvas-color: #fff;
+  --bs-offcanvas-width: 260px;
+  background: var(--otel-lacivert);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+@media (min-width: 992px) {
+  /* Bootstrap geniş ekranda offcanvas-lg arka planını "transparent !important" yapar */
+  .yan-menu.offcanvas-lg {
+    background-color: var(--otel-lacivert) !important;
+  }
+
+  .yan-menu {
+    width: 250px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 62px;                       /* yapışkan üst menünün yüksekliği */
+    height: calc(100vh - 62px);
+    overflow-y: auto;
+    border-right: 1px solid rgba(200, 164, 90, 0.2);
+  }
+
+  .yan-menu .offcanvas-body {
+    display: flex;
+    height: 100%;
+    padding: 1.5rem 1rem;
+  }
+}
+
+.yan-menu .offcanvas-body {
+  display: flex;
+}
+
+.yan-menu-baslik {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--otel-altin);
+  margin: 0.5rem 0.75rem 0.5rem;
+}
+
+.yan-menu nav + .yan-menu-baslik {
+  margin-top: 1.5rem;
+}
+
+.yan-baglanti {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 0.93rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.yan-baglanti svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.yan-baglanti:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.yan-baglanti.active {
+  background: rgba(200, 164, 90, 0.16);
+  color: var(--otel-altin);
+}
+
+.yan-menu-alt {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.panel-basligi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Panel kartlarının başlıkları */
+.panel-karti {
+  border: 0;
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: var(--otel-golge);
+  overflow: hidden;
+}
+
+.panel-karti > .card-header {
+  background: #fff;
+  border-bottom: 1px solid var(--otel-cizgi);
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel-karti > .card-header h2 {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Panel tabloları dar ekranda satır kırmak yerine yatay kayar (table-responsive) */
+.panel-karti .table td,
+.panel-karti .table th {
+  white-space: nowrap;
+}
+
+.panel-basligi input[type="search"],
+#odaArama {
+  min-width: 260px;
+}
+
+.sayac {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 2rem;
+  background: var(--otel-krem);
+  border: 1px solid var(--otel-cizgi);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  color: #4b5563;
+}
+
+/* İstatistik kartları */
+.istatistik {
+  position: relative;
+  height: 100%;
+  background: #fff;
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: var(--otel-golge);
+  padding: 1.1rem 1.25rem 1.1rem 1.5rem;
+  overflow: hidden;
+}
+
+.istatistik::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--istatistik-renk);
+}
+
+.istatistik-lacivert { --istatistik-renk: var(--otel-lacivert-2); }
+.istatistik-altin { --istatistik-renk: var(--otel-altin); }
+.istatistik-yesil { --istatistik-renk: #2f855a; }
+.istatistik-kirmizi { --istatistik-renk: #c53030; }
+.istatistik-turuncu { --istatistik-renk: #d69e2e; }
+
+.istatistik-etiket {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.istatistik-deger {
+  font-family: var(--otel-baslik-yazi);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--otel-lacivert);
+  margin-top: 0.25rem;
+}
+
+.istatistik-alt {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* Doluluk grafiği */
+.grafik-kutu {
+  position: relative;
+  height: 220px;
+}
+
+.grafik-lejant {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 1rem;
+  font-size: 0.85rem;
+}
+
+.grafik-lejant li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lejant-renk {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.durum-renk-bos { background: #2f855a; }
+.durum-renk-dolu { background: #c53030; }
+.durum-renk-temizlikte { background: #d69e2e; }
+.durum-renk-bakimda { background: #4a5568; }
+
+/* Oda durumu tahtası */
+.oda-karo {
+  height: 100%;
+  background: #fff;
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: var(--otel-golge);
+  overflow: hidden;
+  border-top: 4px solid var(--karo-renk, #9ca3af);
+}
+
+.oda-karo-bos { --karo-renk: #2f855a; }
+.oda-karo-dolu { --karo-renk: #c53030; }
+.oda-karo-temizlikte { --karo-renk: #d69e2e; }
+.oda-karo-bakimda { --karo-renk: #4a5568; }
+
+.oda-karo .oda-no {
+  font-family: var(--otel-baslik-yazi);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--otel-lacivert);
+}
+
+.oda-karo .misafir-kutu {
+  background: var(--otel-krem);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.filtre-grubu .btn {
+  border-radius: 2rem;
+}
+
+/* Tablo içi küçük kimlik hücresi */
+.misafir-hucre {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.bas-harf {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--otel-lacivert-2);
+  color: var(--otel-altin);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 /* ------------------------------------------------------------------ küçük ekranlar */
