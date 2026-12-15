@@ -1,31 +1,87 @@
-{% extends "base.html" %}
+{% extends "panel.html" %}
+{% block bolum_adi %}Yönetim paneli{% endblock %}
+{% block baslik_eylemleri %}
+<form id="donemFormu" class="d-flex flex-wrap align-items-end gap-2">
+  <div>
+    <label for="yil" class="form-label small mb-1">Yıl</label>
+    <input type="number" class="form-control form-control-sm" id="yil" name="yil" min="2000" max="2100" required>
+  </div>
+  <div>
+    <label for="ay" class="form-label small mb-1">Ay</label>
+    <select class="form-select form-select-sm" id="ay" name="ay"></select>
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm">Göster</button>
+</form>
+{% endblock %}
+
 {% block icerik %}
 <div data-icerik>
-  <form id="donemFormu" class="row g-2 align-items-end mb-4">
-    <div class="col-auto">
-      <label for="yil" class="form-label small">Yıl</label>
-      <input type="number" class="form-control" id="yil" name="yil" min="2000" max="2100" required>
-    </div>
-    <div class="col-auto">
-      <label for="ay" class="form-label small">Ay</label>
-      <select class="form-select" id="ay" name="ay"></select>
-    </div>
-    <div class="col-auto">
-      <button type="submit" class="btn btn-primary">Göster</button>
-    </div>
-  </form>
-
-  <h2 class="h5 mb-3" id="aylikBaslik">Aylık rapor</h2>
-  <p class="text-muted small">Değerler <code>sp_aylik_rapor</code> saklı yordamından gelir. Doluluk: iptal edilmemiş
-    rezervasyonların o aya düşen geceleri / (oda sayısı × ayın gün sayısı). Gelir: o ay alınan ödemeler.</p>
+  <div class="d-flex justify-content-between align-items-end mb-2">
+    <h2 class="h5 mb-0" id="aylikBaslik">Aylık rapor</h2>
+    <span class="small text-muted">Kaynak: <code>sp_aylik_rapor</code></span>
+  </div>
+  <!-- Seçilen ayın özeti (sp_aylik_rapor) -->
   <div class="row g-3 mb-4" id="ozetKartlari"></div>
 
-  <div class="card kart-golge">
-    <div class="card-header fw-semibold" id="grafikBaslik">Yıllık doluluk ve gelir</div>
-    <div class="card-body">
-      <canvas id="yillikGrafik" height="110" role="img" aria-label="12 aylık doluluk oranı ve gelir grafiği"></canvas>
+  <div class="row g-4 mb-4">
+    <div class="col-xl-8">
+      <div class="card panel-karti h-100">
+        <div class="card-header">
+          <h2 id="grafikBaslik">Yıllık doluluk ve gelir</h2>
+          <span class="small text-muted">12 × sp_aylik_rapor</span>
+        </div>
+        <div class="card-body">
+          <div class="grafik-kutu grafik-kutu-genis">
+            <canvas id="yillikGrafik" role="img" aria-label="12 aylık doluluk oranı ve gelir grafiği"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-4">
+      <div class="card panel-karti h-100">
+        <div class="card-header">
+          <h2>Anlık oda durumu</h2>
+          <span class="small text-muted">vw_oda_durumu</span>
+        </div>
+        <div class="card-body">
+          <div class="grafik-kutu">
+            <canvas id="odaGrafigi" role="img" aria-label="Oda durumlarının dağılımı"></canvas>
+          </div>
+          <ul class="grafik-lejant" id="odaLejanti"></ul>
+        </div>
+      </div>
     </div>
   </div>
+
+  <h2 class="h5 mb-2" id="yillikBaslik">Yıllık özet</h2>
+  <div class="row g-3 mb-4" id="yillikOzet"></div>
+
+  <div class="card panel-karti">
+    <div class="card-header">
+      <h2>Aylara göre döküm</h2>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="csvDugmesi" disabled>CSV indir</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Ay</th>
+            <th class="doluluk-sutunu">Doluluk</th>
+            <th class="text-end">Dolu / toplam oda-gece</th>
+            <th class="text-end">Rezervasyon</th>
+            <th class="text-end">Gelir</th>
+          </tr>
+        </thead>
+        <tbody id="aylikTablo"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="small text-muted mt-3 mb-0">
+    Doluluk: iptal edilmemiş rezervasyonların o aya düşen geceleri / (oda sayısı × ayın gün sayısı).
+    Gelir: o ay alınan ödemeler. Rezervasyon: o aya en az bir gecesi düşen rezervasyonlar
+    (birden fazla aya yayılan rezervasyon her ayda sayılır).
+  </p>
 </div>
 {% endblock %}
 {% block ek_betikler %}

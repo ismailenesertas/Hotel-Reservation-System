@@ -17,7 +17,40 @@
 
   <p class="small text-muted mt-3 mb-0">
     Odaların güncel durumu, içerideki misafir ve son temizlik bilgisi <code>vw_oda_durumu</code> görünümünden gelir.
-    Durumu check-in/check-out ve temizlik tetikleyicileri değiştirir.
+    Durumu check-in/check-out (<code>trg_konaklama_oda_durumu</code>) ve temizlik kaydı
+    (<code>trg_temizlik_oda_durumu</code>) tetikleyicileri değiştirir.
   </p>
+</div>
+
+<!-- Temizlik / bakım kaydı penceresi -->
+<div class="modal fade" id="temizlikPenceresi" tabindex="-1" aria-labelledby="temizlikBasligi" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="temizlikFormu" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="temizlikBasligi">Temizlik kaydı</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <div class="modal-body">
+        <div id="temizlikHatasi"></div>
+        <p class="small text-muted" id="temizlikAciklamasi"></p>
+        <div class="mb-3">
+          <label for="personel_id" class="form-label">Kat görevlisi</label>
+          <select class="form-select" id="personel_id" name="personel_id" required></select>
+        </div>
+        <div>
+          <label for="temizlik_durumu" class="form-label">Sonuç</label>
+          <select class="form-select" id="temizlik_durumu" name="durum">
+            <option value="temizlendi">Temizlendi: oda kiralanabilir (boş)</option>
+            <option value="kontrol_bekliyor">Kontrol bekliyor: durum değişmez</option>
+            <option value="bakimda">Arıza var: bakıma al</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

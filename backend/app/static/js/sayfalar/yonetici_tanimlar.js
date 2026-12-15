@@ -65,6 +65,7 @@
 
   let seciliKaynak = 'oda-tipleri';
   let kayitlar = [];
+  let aranan = '';                 // tablo içi arama (yalnızca tarayıcıda süzer)
   let duzenlenen = null;           // düzenlenen kayıt (yeni kayıtta null)
   const iliskiler = {};            // kaynak -> {id: gösterim} (ör. oda tipi adları)
   let pencere;
@@ -75,7 +76,9 @@
     if (deger === null || deger === undefined || deger === '') return '-';
     if (alan.tur === 'para') return Otel.para(deger);
     if (alan.tur === 'tarih') return Otel.tarih(deger);
-    if (alan.tur === 'onay') return deger ? 'Evet' : 'Hayır';
+    if (alan.tur === 'onay') {
+      return el('span', { class: `badge ${deger ? 'text-bg-success' : 'text-bg-secondary'}` }, deger ? 'Aktif' : 'Pasif');
+    }
     if (alan.kaynak) return (iliskiler[alan.kaynak] || {})[deger] || `#${deger}`;
     if (alan.rozet) return Otel.rozet(deger);
     if (alan.secenekler) return Otel.durumAdi(deger);
@@ -88,8 +91,16 @@
       el('th', {}, '#'), k.alanlar.map((a) => el('th', {}, a.etiket)), el('th', {}));
     const govde = document.getElementById('tabloGovdesi');
     const sutun = k.alanlar.length + 2;
-    if (!kayitlar.length) { Otel.doldur(govde, Otel.bosSatir(sutun, 'Kayıt yok.')); return; }
-    Otel.doldur(govde, kayitlar.map((kayit) => el('tr', {},
+    const metin = aranan.toLocaleLowerCase('tr-TR');
+    // Arama, hücrelerde görünen metinle (ör. oda tipi adı, "Boş") eşleşir
+    const gorunen = (kayit) => k.alanlar.map((a) => {
+      const h = hucreDegeri(a, kayit);
+      return h instanceof Node ? h.textContent : String(h);
+    }).join(' ').toLocaleLowerCase('tr-TR');
+    const liste = metin ? kayitlar.filter((kayit) => gorunen(kayit).includes(metin)) : kayitlar;
+    document.getElementById('kayitSayaci').textContent = metin ? `${liste.length} / ${kayitlar.length}` : kayitlar.length;
+    if (!liste.length) { Otel.doldur(govde, Otel.bosSatir(sutun, kayitlar.length ? 'Aramaya uyan kayıt yok.' : 'Kayıt yok.')); return; }
+    Otel.doldur(govde, liste.map((kayit) => el('tr', {},
       el('td', { class: 'text-muted' }, kayit.id),
       k.alanlar.map((a) => el('td', {}, hucreDegeri(a, kayit))),
       el('td', { class: 'text-end text-nowrap' },
@@ -109,7 +120,9 @@
 
   async function yukle() {
     const k = KAYNAKLAR[seciliKaynak];
+    document.getElementById('kaynakBasligi').textContent = k.ad;
     document.getElementById('kaynakAciklamasi').textContent = k.aciklama;
+    document.getElementById('kayitSayaci').textContent = '–';
     Otel.doldur(document.getElementById('tabloGovdesi'), Otel.yukleniyor(k.alanlar.length + 2));
     try {
       await iliskileriYukle();
@@ -127,7 +140,14 @@
         el('button', {
           class: 'nav-link' + (ad === seciliKaynak ? ' active' : ''), type: 'button', role: 'tab',
           'aria-selected': ad === seciliKaynak ? 'true' : 'false',
-          onclick: () => { seciliKaynak = ad; history.replaceState(null, '', '#' + ad); sekmeleriCiz(); yukle(); },
+          onclick: () => {
+            seciliKaynak = ad;
+            aranan = '';
+            document.getElementById('tanimArama').value = '';
+            history.replaceState(null, '', '#' + ad);
+            sekmeleriCiz();
+            yukle();
+          },
         }, k.ad))));
   }
 
@@ -222,6 +242,7 @@
     const hash = window.location.hash.slice(1);
     if (KAYNAKLAR[hash]) seciliKaynak = hash;
     document.getElementById('yeniDugmesi').addEventListener('click', () => pencereyiAc(null));
+    document.getElementById('tanimArama').addEventListener('input', (olay) => { aranan = olay.target.value.trim(); tabloyuCiz(); });
     document.getElementById('kayitFormu').addEventListener('submit', kaydet);
     sekmeleriCiz();
     yukle();

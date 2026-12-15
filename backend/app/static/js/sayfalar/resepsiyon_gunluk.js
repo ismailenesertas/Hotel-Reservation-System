@@ -11,8 +11,6 @@
   'use strict';
   const { el } = Otel;
 
-  const DURUMLAR = ['bos', 'dolu', 'temizlikte', 'bakimda'];
-  const DURUM_RENKLERI = { bos: '#2f855a', dolu: '#c53030', temizlikte: '#d69e2e', bakimda: '#4a5568' };
   let grafik = null;
 
   function tarihAraligi(r) {
@@ -86,8 +84,7 @@
 
   // ------------------------------------------------------------------ özet ve grafik
   function ozetiCiz(girisler, cikislar, bekleyen, odalar) {
-    const sayilar = {};
-    DURUMLAR.forEach((d) => { sayilar[d] = odalar.filter((o) => o.durum === d).length; });
+    const sayilar = Otel.odaDurumSayilari(odalar);
     const doluluk = odalar.length ? Math.round((sayilar.dolu / odalar.length) * 100) : 0;
 
     Otel.doldur(document.getElementById('gunlukOzet'),
@@ -102,21 +99,8 @@
     document.getElementById('cikisSayaci').textContent = cikislar.length;
     document.getElementById('bekleyenSayaci').textContent = bekleyen.length;
 
-    Otel.doldur(document.getElementById('odaLejanti'), DURUMLAR.map((d) =>
-      el('li', {}, el('span', { class: `lejant-renk durum-renk-${d}` }), `${Otel.durumAdi(d)}: `,
-        el('strong', {}, sayilar[d]))));
-
-    if (!window.Chart) return;   // grafik kütüphanesi yüklenemezse sayılar yine görünür
-    if (grafik) grafik.destroy();
-    grafik = new window.Chart(document.getElementById('odaGrafigi'), {
-      type: 'doughnut',
-      data: {
-        labels: DURUMLAR.map(Otel.durumAdi),
-        datasets: [{ data: DURUMLAR.map((d) => sayilar[d]), backgroundColor: DURUMLAR.map((d) => DURUM_RENKLERI[d]),
-          borderWidth: 2, borderColor: '#fff' }],
-      },
-      options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } },
-    });
+    grafik = Otel.odaDurumGrafigi(document.getElementById('odaGrafigi'), document.getElementById('odaLejanti'),
+      odalar, grafik);
   }
 
   async function yukle() {

@@ -1,14 +1,25 @@
-{% extends "base.html" %}
+{% extends "panel.html" %}
+{% block bolum_adi %}Yönetim paneli{% endblock %}
+{% block baslik_eylemleri %}
+<button type="button" class="btn btn-altin btn-sm px-3" id="yeniDugmesi">+ Yeni kayıt</button>
+{% endblock %}
+
 {% block icerik %}
 <div data-icerik>
-  <ul class="nav nav-tabs mb-3" id="sekmeler" role="tablist"></ul>
+  <ul class="nav nav-pills panel-sekmeler mb-3" id="sekmeler" role="tablist"></ul>
 
-  <div class="d-flex justify-content-between align-items-center mb-2">
-    <p class="text-muted small mb-0" id="kaynakAciklamasi"></p>
-    <button type="button" class="btn btn-primary btn-sm" id="yeniDugmesi">+ Yeni</button>
-  </div>
-
-  <div class="card kart-golge">
+  <div class="card panel-karti">
+    <div class="card-header flex-wrap">
+      <div>
+        <h2 id="kaynakBasligi">Kayıtlar</h2>
+        <p class="text-muted small mb-0" id="kaynakAciklamasi"></p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="sayac" id="kayitSayaci">–</span>
+        <input type="search" class="form-control form-control-sm" id="tanimArama" placeholder="Tabloda ara"
+               aria-label="Tabloda ara">
+      </div>
+    </div>
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead class="table-light"><tr id="tabloBasligi"></tr></thead>
@@ -16,6 +27,11 @@
       </table>
     </div>
   </div>
+  <p class="small text-muted mt-3 mb-0">
+    Ekleme, güncelleme ve silme <code>/api/yonetici/&lt;kaynak&gt;</code> uç noktalarıyla yapılır. Kurallar veritabanındadır:
+    benzersizlik (UNIQUE), CHECK kısıtları, sezon çakışma tetikleyicisi ve ilişkili kayıtların silinmesini engelleyen
+    yabancı anahtarlar (ON DELETE RESTRICT).
+  </p>
 </div>
 
 <!-- Ekle / düzenle penceresi (alanlar seçilen kaynağa göre JS ile oluşturulur) -->

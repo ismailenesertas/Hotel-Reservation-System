@@ -606,6 +606,7 @@ h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
 
 .sayac {
   display: inline-block;
+  white-space: nowrap;
   min-width: 1.6rem;
   padding: 0.1rem 0.5rem;
   border-radius: 2rem;
@@ -621,6 +622,7 @@ h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
 .istatistik {
   position: relative;
   height: 100%;
+  border: 0;
   background: #fff;
   border-radius: var(--bs-border-radius-lg);
   box-shadow: var(--otel-golge);
@@ -667,6 +669,31 @@ h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
 .grafik-kutu {
   position: relative;
   height: 220px;
+}
+
+.grafik-kutu-genis {
+  height: 320px;
+}
+
+/* Rapor tablosundaki doluluk çubuğu (genişlik JS ile element.style üzerinden verilir) */
+.doluluk-sutunu {
+  min-width: 180px;
+}
+
+.doluluk-cubugu {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.doluluk-cubugu .progress {
+  flex: 1;
+  height: 0.5rem;
+  background: var(--otel-krem);
+}
+
+.doluluk-cubugu .progress-bar {
+  background: var(--otel-altin);
 }
 
 .grafik-lejant {
@@ -726,6 +753,33 @@ h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
   font-size: 0.85rem;
 }
 
+/* Tanımlar ekranı sekmeleri */
+.panel-sekmeler {
+  gap: 0.5rem;
+  --bs-nav-pills-link-active-bg: var(--otel-lacivert-2);
+  --bs-nav-pills-border-radius: 2rem;
+}
+
+.panel-sekmeler .nav-link {
+  background: #fff;
+  color: var(--otel-lacivert-2);
+  border: 1px solid var(--otel-cizgi);
+  padding: 0.4rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.panel-sekmeler .nav-link:hover {
+  border-color: var(--otel-altin);
+}
+
+.panel-sekmeler .nav-link.active {
+  border-color: var(--otel-lacivert-2);
+}
+
+#tanimArama {
+  min-width: 200px;
+}
+
 .filtre-grubu .btn {
   border-radius: 2rem;
 }
@@ -761,5 +815,13 @@ h1, h2, .h1, .h2, .h3, .kahraman-baslik, .marka span {
   .bolum-basligi {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .istatistik {
+    padding: 0.9rem 0.9rem 0.9rem 1.2rem;
+  }
+
+  .istatistik-deger {
+    font-size: 1.3rem;
   }
 }

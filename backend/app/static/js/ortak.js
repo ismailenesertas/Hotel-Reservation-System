@@ -91,10 +91,43 @@
    */
   Otel.istatistikKarti = (etiket, deger, alt, renk) =>
     Otel.el('div', { class: 'col-6 col-xl-3' },
-      Otel.el('div', { class: `istatistik istatistik-${renk || 'lacivert'}` },
+      Otel.el('div', { class: `card istatistik istatistik-${renk || 'lacivert'}` },
         Otel.el('div', { class: 'istatistik-etiket' }, etiket),
         Otel.el('div', { class: 'istatistik-deger' }, deger),
         alt ? Otel.el('div', { class: 'istatistik-alt' }, alt) : null));
+
+  // ------------------------------------------------------------------ oda durumu grafiği
+  Otel.ODA_DURUMLARI = ['bos', 'dolu', 'temizlikte', 'bakimda'];
+  const ODA_DURUM_RENKLERI = { bos: '#2f855a', dolu: '#c53030', temizlikte: '#d69e2e', bakimda: '#4a5568' };
+
+  /** vw_oda_durumu satırlarından durum -> oda sayısı. */
+  Otel.odaDurumSayilari = function (odalar) {
+    const s = {};
+    Otel.ODA_DURUMLARI.forEach((d) => { s[d] = odalar.filter((o) => o.durum === d).length; });
+    return s;
+  };
+
+  /**
+   * Oda durumlarını halka grafikle (Chart.js) ve renkli lejantla çizer.
+   * Önceki grafik nesnesi verilirse yok edilir; yeni grafik döner (Chart.js yüklenmediyse null).
+   */
+  Otel.odaDurumGrafigi = function (tuval, lejant, odalar, oncekiGrafik) {
+    const sayilar = Otel.odaDurumSayilari(odalar);
+    Otel.doldur(lejant, Otel.ODA_DURUMLARI.map((d) =>
+      Otel.el('li', {}, Otel.el('span', { class: `lejant-renk durum-renk-${d}` }), `${Otel.durumAdi(d)}: `,
+        Otel.el('strong', {}, sayilar[d]))));
+    if (oncekiGrafik) oncekiGrafik.destroy();
+    if (!window.Chart) return null;   // grafik kütüphanesi yüklenemezse sayılar yine görünür
+    return new window.Chart(tuval, {
+      type: 'doughnut',
+      data: {
+        labels: Otel.ODA_DURUMLARI.map(Otel.durumAdi),
+        datasets: [{ data: Otel.ODA_DURUMLARI.map((d) => sayilar[d]),
+          backgroundColor: Otel.ODA_DURUMLARI.map((d) => ODA_DURUM_RENKLERI[d]), borderWidth: 2, borderColor: '#fff' }],
+      },
+      options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } },
+    });
+  };
 
   /** Tablolarda misafir adı: baş harf yuvarlağı + ad (+ isteğe bağlı alt satır, ör. telefon). */
   Otel.misafirHucre = function (ad, alt) {
