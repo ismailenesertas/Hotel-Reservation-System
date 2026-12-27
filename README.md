@@ -154,6 +154,7 @@ Hatalar her zaman `{"hata": {"kod": "...", "mesaj": "..."}}` biçiminde döner.
 
 ### 7. API dokümantasyonu ve Postman
 - **Swagger (OpenAPI 3):** sunucu çalışırken `http://127.0.0.1:5000/apidocs/` — uç noktalar tarayıcıdan denenebilir. Girişten aldığınız `access_token` değerini **Authorize** düğmesine yapıştırın. Tanım: [`backend/app/api_dokumani.yaml`](backend/app/api_dokumani.yaml); kodla birebir uyumu `test_api_dokumani.py` ile denetlenir.
+- **Swagger koleksiyonu (teslim dosyası):** [`swagger/Otel_API_swagger.json`](swagger/Otel_API_swagger.json) — [Swagger Editor](https://editor.swagger.io) veya Postman (*Import*) ile açılır. İstekleri denemek için `/apidocs/` sayfasını ya da Postman'i kullanın. YAML tanımı değişirse `backend` klasöründe yeniden üretilir: `..\.venv\Scripts\python -m scripts.swagger_disa_aktar`
 - **Postman:** [`postman/`](postman/) klasöründeki koleksiyonu ve `Otel - Yerel` ortamını içe aktarın, ortamdaki `sifre` değişkenine örnek hesapların parolasını yazın.
   - `1. Kimlik` klasöründeki giriş istekleri token'ları otomatik saklar.
   - `6. Video senaryosu` klasörü Runner ile sırayla çalıştırıldığında **çakışan rezervasyon (409)**, **kapasite aşımı (400)**, **check-in → oda dolu**, **başarısız check-out → ROLLBACK** ve **başarılı check-out → oda temizlikte** ve **temizlik kaydı → oda yeniden boş** adımlarını otomatik kontrollerle gösterir. Senaryo veritabanına gerçek bir rezervasyon, konaklama, ödeme ve temizlik kaydı ekler.
@@ -191,6 +192,7 @@ Bootstrap 5.3.9 ve Chart.js 4.6.2 projeye dahildir ([`backend/app/static/vendor/
 
 ## 📚 Dokümantasyon
 
+- **[IDE ve SQL sunum rehberi](docs/IDE_SUNUM_REHBERI.md)** — VS Code'dan bağlantı, PK/FK, JOIN, trigger, procedure, view, COMMIT/ROLLBACK gösterimleri
 - **[Proje raporu](docs/proje_raporu.md)** — mimari, veritabanı nesneleri, test senaryoları, ekran görüntüleri, şartname karşılama tablosu
 - [ER diyagramı, ilişkiler ve 3NF açıklaması](docs/er_diyagrami.md)
 - [İndeks performans karşılaştırması (EXPLAIN ANALYZE)](docs/indeks_performans.md)

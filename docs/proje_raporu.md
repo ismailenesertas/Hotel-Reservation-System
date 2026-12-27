@@ -42,10 +42,10 @@ Tasarımın temel ilkesi: **iş kuralları veritabanındadır.** Sistemin en ön
 | Trigger | 7 (şartnamedeki 3 zorunlu + 4 ek kural) |
 | Stored procedure | 4 (`CREATE PROCEDURE`) + 2 yardımcı fonksiyon |
 | View | 2 |
-| REST uç noktası | 32 adres, 47 işlem (GET/POST/PUT/DELETE) |
+| REST uç noktası | 34 adres, 49 işlem (GET/POST/PUT/DELETE) |
 | Web sayfası | 11 (3 rol) |
 | Örnek veri | 20 oda, 50 misafir, 595 rezervasyon |
-| Otomatik test | 189 SQL + 230 pytest + 29 uçtan uca tarayıcı + 70 Postman kontrolü |
+| Otomatik test | 189 SQL + 231 pytest + 29 uçtan uca tarayıcı + 70 Postman kontrolü |
 | Commit | 110'dan fazla, küçük ve konuya göre ayrılmış |
 
 ---
@@ -119,7 +119,7 @@ erDiagram
 - Geçişli bağımlılıklardan kaçınıldı (3NF): oda kapasite/fiyat tutmaz (oda tipindedir); konaklama oda tutmaz (rezervasyon üzerinden); rezervasyon tutar tutmaz (sezon fiyatlarından türetilir).
 - Bilinçli tercihler (ayrıntısı [er_diyagrami.md](er_diyagrami.md)'de): `Odeme.tutar` türetilmiş değil, tahsil edilen paradır; `Oda.durum` operasyonel durumdur ve tetikleyicilerle tutarlı tutulur.
 
-**Migration yaklaşımı:** İlk şema (`database/schema.sql`) bir kez kurulur; sonraki bütün değişiklikler numaralı ve tekrar çalıştırılabilir migration dosyalarıyla (`database/migrations/001…017`) yapılır. Her migration kendi transaction'ındadır: yarıda hata olursa şema yarım kalmaz.
+**Migration yaklaşımı:** İlk şema (`database/schema.sql`) bir kez kurulur; sonraki bütün değişiklikler numaralı ve tekrar çalıştırılabilir migration dosyalarıyla (`database/migrations/001…018`) yapılır. Her migration kendi transaction'ındadır: yarıda hata olursa şema yarım kalmaz.
 
 ---
 
@@ -245,7 +245,7 @@ UNIQUE kısıtlarının kendiliğinden oluşturduğu indekslerle aynı sütunlar
 | Resepsiyon | `GET /api/resepsiyon/bugun`, `/odalar`, `POST .../check-in`, `POST .../check-out`, `POST /api/resepsiyon/odalar/<id>/temizlik` | **View 1**, **View 2**, trigger 2, **sp_checkout**, temizlik trigger'ı |
 | Yönetici | `GET/POST/PUT/DELETE /api/yonetici/<kaynak>[/<id>]`, `GET /api/yonetici/raporlar/aylik` | **sp_aylik_rapor**, sezon trigger'ı |
 
-**API dokümantasyonu:** Swagger (OpenAPI 3) `http://127.0.0.1:5000/apidocs/` ve Postman koleksiyonu (`postman/`). Bir test, Swagger tanımındaki adreslerle koddaki rotaların birebir aynı olduğunu; bir diğeri Postman koleksiyonundaki her isteğin var olan bir uç noktaya gittiğini denetler.
+**API dokümantasyonu:** Swagger (OpenAPI 3) `http://127.0.0.1:5000/apidocs/` (teslim dosyası: `swagger/Otel_API_swagger.json`) ve Postman koleksiyonu (`postman/`). Bir test, Swagger tanımındaki adreslerle koddaki rotaların birebir aynı olduğunu; bir diğeri Postman koleksiyonundaki her isteğin var olan bir uç noktaya gittiğini denetler.
 
 ---
 
@@ -291,7 +291,7 @@ Swagger dokümantasyonu: [10_swagger.png](ekran_goruntuleri/10_swagger.png)
 |---|---|---:|---|---|
 | Veritabanı | SQL (`database/tests/`) | **189** | Her kısıt, trigger, prosedür, view; her test `ROLLBACK` ile biter | `psql -f database/tests/run_all.sql` |
 | Örnek veri | SQL | 15 | Örnek verinin iş kurallarıyla tutarlılığı | `psql -f database/tests/seed_kontrol.sql` |
-| Backend | pytest (`backend/tests/`) | **230** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
+| Backend | pytest (`backend/tests/`) | **231** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
 | Arayüz | Uçtan uca (başsız Edge, `e2e/`) | **29** | Üç rolün ekranları gerçek tarayıcıda; konsol ve CSP hataları | `e2e\calistir.ps1` |
 | API | Postman / newman | **70** kontrol, 53 istek | Uç noktalar ve video senaryosu | `npx newman run postman/...` |
 
@@ -377,12 +377,12 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | View 2: oda durumu + son temizlik | ✅ | migration 011 |
 | Transaction: check-out + ROLLBACK | ✅ | migration 016, bölüm 4.4 |
 | İndeksler + indeksli/indekssiz süre karşılaştırması | ✅ | `docs/indeks_performans.md` |
-| REST API (GET/POST/PUT/DELETE) | ✅ 32 adres / 47 işlem | `backend/app/controllers/` |
+| REST API (GET/POST/PUT/DELETE) | ✅ 34 adres / 49 işlem | `backend/app/controllers/` |
 | Katmanlı mimari (Entity, Repository, Service, Controller) | ✅ | `backend/app/` |
 | JWT + rol bazlı yetki (misafir, resepsiyon, yönetici) | ✅ | `backend/app/utils/yetki.py` |
 | SP ve view'ların API üzerinden çağrılması | ✅ 4 prosedür + 2 view | Bölüm 7 |
 | Misafir, resepsiyon, yönetici ekranları | ✅ 11 sayfa | Bölüm 8 |
-| Postman / Swagger koleksiyonu | ✅ ikisi de | `postman/`, `/apidocs/` |
+| Postman / Swagger koleksiyonu | ✅ ikisi de | `swagger/Otel_API_swagger.json`, `/apidocs/`, `postman/` |
 | Test senaryoları | ✅ | Bölüm 9 |
 | Tanıtım videosu (YouTube) | Hazırlanıyor | Postman "Video senaryosu" klasörü |
 | Ek puan: raporların grafikle gösterimi | ✅ | Yönetici raporlar sayfası |
