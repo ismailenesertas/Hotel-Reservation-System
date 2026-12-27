@@ -4,9 +4,11 @@ Swagger / OpenAPI tanımı ile gerçek rotaların birebir uyumu.
 Yeni bir uç nokta eklenip dokümana yazılmazsa (ya da dokümandaki bir adres
 koddan silinirse) bu test başarısız olur: dokümantasyon koddan kopamaz.
 """
+import json
 import re
 
 from app.utils.swagger import api_tanimi
+from scripts.swagger_disa_aktar import HEDEF, koleksiyon
 
 YONTEMLER = {"GET", "POST", "PUT", "DELETE", "PATCH"}
 
@@ -49,3 +51,10 @@ def test_swagger_arayuzu_ve_tanim_sunuluyor(client):
     assert spec["openapi"] == "3.0.3"
     assert "/api/resepsiyon/konaklamalar/{konaklama_id}/check-out" in spec["paths"]
     assert spec["components"]["securitySchemes"]["bearerAuth"]["scheme"] == "bearer"
+
+
+def test_teslim_edilen_swagger_koleksiyonu_guncel():
+    """swagger/Otel_API_swagger.json, YAML tanımı değişince yeniden üretilmelidir."""
+    dosya = json.loads(HEDEF.read_text(encoding="utf-8"))
+    assert dosya == koleksiyon(), \
+        "Koleksiyon eski; backend klasöründe: python -m scripts.swagger_disa_aktar"
