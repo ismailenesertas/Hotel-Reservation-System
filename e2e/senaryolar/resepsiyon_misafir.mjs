@@ -106,9 +106,11 @@ export default async function (t, sifre) {
   await cikisYap();
   await girisYap('resepsiyon1', sifre);
   await kosul(`document.getElementById('bekleyenler').innerText.includes('Xss')`);
+  // Hücrede addan önce baş harf rozeti var; bu yüzden metnin başı değil, adın aynen geçmesi aranır
   const xss = await degerlendir(`({ calisti: window.__xss === 1,
+    etiketOlustu: !!document.querySelector('#bekleyenler img[src="x"]'),
     gorunen: [...document.querySelectorAll('#bekleyenler td')].map(t => t.innerText).find(t => t.includes('Xss')) })`);
   kontrol('XSS: resepsiyon ekranında kod çalışmadı, ad düz metin',
-    !xss.calisti && (xss.gorunen || '').startsWith('<img'), JSON.stringify(xss));
+    !xss.calisti && !xss.etiketOlustu && (xss.gorunen || '').includes('<img src=x onerror="window.__xss=1"> Xss'), JSON.stringify(xss));
   await cikisYap();
 }
