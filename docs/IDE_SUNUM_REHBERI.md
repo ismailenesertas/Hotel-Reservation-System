@@ -85,7 +85,7 @@ Bağlantı bilgileri `backend/.env` dosyasındadır (parolayı oradan okuyun, hi
 | Alan | Değer |
 |---|---|
 | Sunucu (host) | `127.0.0.1` |
-| Port | `5432` (`DB_PORT`) |
+| Port | `5433` (`DB_PORT`) |
 | Veritabanı | `otel_db` |
 | Kullanıcı | `postgres` (`DB_USER`) |
 | Parola | `backend/.env` içindeki `DB_PASS` |
@@ -98,7 +98,7 @@ Eklentiler: **SQLTools** (`mtxr.sqltools`) ve **SQLTools PostgreSQL/Cockroach Dr
 1. Sol çubukta **SQLTools** simgesine (silindir) tıklayın → **Add New Connection** → **PostgreSQL**.
 2. Alanları doldurun:
    - Connection name: `Otel DB (yerel)`
-   - Server address: `127.0.0.1`, Port: `5432`
+   - Server address: `127.0.0.1`, Port: `5433`
    - Database: `otel_db`, Username: `postgres`
    - Password mode: **Ask on connect** (parola ayarlara kaydedilmez)
 3. **Test Connection** → **Save Connection** → bağlantının yanındaki fişe tıklayıp bağlanın.
@@ -116,7 +116,7 @@ Eklentiler: **SQLTools** (`mtxr.sqltools`) ve **SQLTools PostgreSQL/Cockroach Dr
 
 1. Sol çubukta **PostgreSQL** (fil) simgesi → **Add Connection**.
 2. Server name `127.0.0.1`, authentication **Password**, user `postgres`, parola `DB_PASS`,
-   database `otel_db`, port `5432` → **Connect**.
+   database `otel_db`, port `5433` → **Connect**.
 3. Nesne gezgininde **Databases → otel_db → Schemas → public** altında Tables, Views, Functions,
    Procedures görünür. Bir tabloya sağ tıklayıp **Select Top 1000** ile içeriği açabilirsiniz.
 4. Yeni sorgu: bağlantıya sağ tıklayın → **New Query**, sorguyu editörün üstündeki ▷ (**Run**) düğmesiyle
@@ -579,7 +579,7 @@ gösterebilirsiniz.
 |---|---|
 | Web'de giriş olmuyor ("Kullanıcı adı veya parola hatalı") | Personel hesapları oluşturulmamış olabilir: `SELECT kullanici_adi, rol FROM Kullanici;` ile bakın, yoksa 0.1'deki betiği çalıştırın. Parolayı unuttuysanız aşağıdaki satıra bakın. |
 | Parolayı unuttum | Betik var olan hesabı değiştirmez. Yeni hesap açmak yerine, `backend` klasöründe bir parola özeti üretip yalnızca o hesabı güncelleyin (aşağıdaki komut). |
-| `connection refused` / port 5432 | Docker Desktop kapalı ya da konteyner durmuş: `docker compose --env-file backend/.env up -d` |
+| `connection refused` / port 5433 | Docker Desktop kapalı ya da konteyner durmuş: `docker compose --env-file backend/.env up -d` |
 | `password authentication failed` | Parolayı `backend/.env` içindeki `DB_PASS`'ten alın. psql'i `docker exec` ile açarsanız parola gerekmez. |
 | `current transaction is aborted` | Transaction içinde bir hata oldu; `ROLLBACK;` yazıp yeniden başlayın. |
 | `cannot use subquery in CALL argument` | `CALL` parametresine `(SELECT ...)` yazılamaz; önce id'yi bulup sayıyı yazın (bölüm 6). |
