@@ -42,7 +42,7 @@ python -c "import secrets; print(secrets.token_hex(32))"   # JWT_SECRET_KEY içi
 `backend/.env` içinde `SECRET_KEY`, `JWT_SECRET_KEY` ve `DB_PASS` değerlerini doldurun. Bu üç değer zorunludur; eksikse uygulama açık bir hata mesajıyla durur.
 Gerçek değerler yalnızca `backend/.env` dosyasına yazılır. Bu dosya Git'e eklenmez; `.env.example` yalnızca şablondur.
 
-**E-posta bildirimi (isteğe bağlı):** Resepsiyon bir rezervasyonu onayladığında misafire e-posta gider. `SMTP_HOST` boşsa özellik kapalıdır. Gmail ile kullanmak için `backend/.env` dosyasına ekleyin ve sunucuyu yeniden başlatın:
+**E-posta bildirimi (isteğe bağlı):** Rezervasyon alındığında, **onaylandığında** ve iptal edildiğinde, check-in'de ve check-out'ta (hesap özeti) misafire e-posta gider. `SMTP_HOST` boşsa özellik kapalıdır. Gmail ile kullanmak için `backend/.env` dosyasına ekleyin ve sunucuyu yeniden başlatın:
 ```ini
 SMTP_HOST=smtp.gmail.com
 SMTP_KULLANICI=<gmail adresiniz>
