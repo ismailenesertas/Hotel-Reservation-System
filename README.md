@@ -42,6 +42,14 @@ python -c "import secrets; print(secrets.token_hex(32))"   # JWT_SECRET_KEY içi
 `backend/.env` içinde `SECRET_KEY`, `JWT_SECRET_KEY` ve `DB_PASS` değerlerini doldurun. Bu üç değer zorunludur; eksikse uygulama açık bir hata mesajıyla durur.
 Gerçek değerler yalnızca `backend/.env` dosyasına yazılır. Bu dosya Git'e eklenmez; `.env.example` yalnızca şablondur.
 
+**E-posta bildirimi (isteğe bağlı):** Resepsiyon bir rezervasyonu onayladığında misafire e-posta gider. `SMTP_HOST` boşsa özellik kapalıdır. Gmail ile kullanmak için `backend/.env` dosyasına ekleyin ve sunucuyu yeniden başlatın:
+```ini
+SMTP_HOST=smtp.gmail.com
+SMTP_KULLANICI=<gmail adresiniz>
+SMTP_SIFRE=<16 haneli uygulama şifresi>
+```
+`SMTP_SIFRE` normal Gmail parolası değildir; Google hesabında 2 adımlı doğrulama açıkken <https://myaccount.google.com/apppasswords> adresinden oluşturulur. Örnek verideki `example.com` adreslerine gerçek sunucudan e-posta gönderilmez.
+
 ### 2. Veritabanı (PostgreSQL, Docker)
 ```powershell
 docker compose --env-file backend/.env up -d --wait
@@ -133,7 +141,7 @@ Bütün korumalı uç noktalar `Authorization: Bearer <token>` başlığı bekle
 | GET | `/api/resepsiyon/bugun[?hareket=giris\|cikis]` | resepsiyon, yonetici | `vw_bugun_giris_cikis` (View 1) |
 | GET | `/api/resepsiyon/odalar` | resepsiyon, yonetici | `vw_oda_durumu` (View 2) |
 | GET | `/api/resepsiyon/rezervasyonlar[?durum=]` | resepsiyon, yonetici | Yaklaşan rezervasyonlar |
-| POST | `/api/resepsiyon/rezervasyonlar/<id>/onayla` | resepsiyon, yonetici | beklemede → onayli |
+| POST | `/api/resepsiyon/rezervasyonlar/<id>/onayla` | resepsiyon, yonetici | beklemede → onayli; COMMIT sonrası misafire e-posta (SMTP ayarlıysa) |
 | POST | `/api/resepsiyon/rezervasyonlar/<id>/check-in` | resepsiyon, yonetici | Konaklama başlar → oda `dolu` (trigger 007) |
 | GET | `/api/resepsiyon/ek-hizmetler` | resepsiyon, yonetici | Hizmet listesi |
 | GET | `/api/resepsiyon/konaklamalar` | resepsiyon, yonetici | Otelde kalanlar (açık konaklamalar) |

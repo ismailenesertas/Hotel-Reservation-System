@@ -45,7 +45,7 @@ Tasarımın temel ilkesi: **iş kuralları veritabanındadır.** Sistemin en ön
 | REST uç noktası | 34 adres, 49 işlem (GET/POST/PUT/DELETE) |
 | Web sayfası | 11 (3 rol) |
 | Örnek veri | 20 oda, 50 misafir, 595 rezervasyon |
-| Otomatik test | 189 SQL + 231 pytest + 29 uçtan uca tarayıcı + 70 Postman kontrolü |
+| Otomatik test | 189 SQL + 236 pytest + 29 uçtan uca tarayıcı + 70 Postman kontrolü |
 | Commit | 110'dan fazla, küçük ve konuya göre ayrılmış |
 
 ---
@@ -245,6 +245,8 @@ UNIQUE kısıtlarının kendiliğinden oluşturduğu indekslerle aynı sütunlar
 | Resepsiyon | `GET /api/resepsiyon/bugun`, `/odalar`, `POST .../check-in`, `POST .../check-out`, `POST /api/resepsiyon/odalar/<id>/temizlik` | **View 1**, **View 2**, trigger 2, **sp_checkout**, temizlik trigger'ı |
 | Yönetici | `GET/POST/PUT/DELETE /api/yonetici/<kaynak>[/<id>]`, `GET /api/yonetici/raporlar/aylik` | **sp_aylik_rapor**, sezon trigger'ı |
 
+**E-posta bildirimi (ek puan):** Resepsiyon rezervasyonu onayladığında misafire oda, tarih ve tutar bilgilerini içeren bir e-posta gönderilir (`backend/app/utils/eposta.py`, standart `smtplib`, STARTTLS). E-posta **COMMIT'ten sonra** ve ayrı bir iş parçacığında gönderilir: geri alınan bir onay için e-posta gitmez, e-posta sunucusuna ulaşılamaması da onayı bozmaz. SMTP bilgileri yalnızca `backend/.env`'dedir; `SMTP_HOST` boşsa özellik kapalıdır.
+
 **API dokümantasyonu:** Swagger (OpenAPI 3) `http://127.0.0.1:5000/apidocs/` (teslim dosyası: `swagger/Otel_API_swagger.json`) ve Postman koleksiyonu (`postman/`). Bir test, Swagger tanımındaki adreslerle koddaki rotaların birebir aynı olduğunu; bir diğeri Postman koleksiyonundaki her isteğin var olan bir uç noktaya gittiğini denetler.
 
 ---
@@ -291,7 +293,7 @@ Swagger dokümantasyonu: [10_swagger.png](ekran_goruntuleri/10_swagger.png)
 |---|---|---:|---|---|
 | Veritabanı | SQL (`database/tests/`) | **189** | Her kısıt, trigger, prosedür, view; her test `ROLLBACK` ile biter | `psql -f database/tests/run_all.sql` |
 | Örnek veri | SQL | 15 | Örnek verinin iş kurallarıyla tutarlılığı | `psql -f database/tests/seed_kontrol.sql` |
-| Backend | pytest (`backend/tests/`) | **231** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
+| Backend | pytest (`backend/tests/`) | **236** | Transaction, hata eşleme, kimlik doğrulama, tüm uç noktalar, sayfalar, güvenlik başlıkları | `python -m pytest` |
 | Arayüz | Uçtan uca (başsız Edge, `e2e/`) | **29** | Üç rolün ekranları gerçek tarayıcıda; konsol ve CSP hataları | `e2e\calistir.ps1` |
 | API | Postman / newman | **70** kontrol, 53 istek | Uç noktalar ve video senaryosu | `npx newman run postman/...` |
 
@@ -328,6 +330,8 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | T23 | Kayıt / profil yanıtında TC numarası | Maskelenmiş (`123******50`), veritabanında tam | `test_auth.py` | ✅ |
 | T24 | Check-out sonrası temizlik kaydı | Oda `temizlikte` → `bos`, yeniden kiralanabilir | `008_...test.sql`, `test_check_out_sonrasi_temizlik_odayi_bosaltir`, Postman 19-21 | ✅ |
 | T25 | Misafir içerideyken bakıma alma | Reddedilir (409); günlük temizlik odayı boşaltmaz | `test_dolu_oda_temizlik_kurallari` | ✅ |
+| T26 | Rezervasyon onayı | Misafire doğru içerikli e-posta gider; reddedilen onayda gitmez | `test_eposta.py` (yerel SMTP sunucusu) | ✅ |
+| T27 | E-posta sunucusu kapalıyken onay | Onay başarılı, hata yalnızca loga yazılır | `test_eposta.py` | ✅ |
 
 ---
 
@@ -386,7 +390,8 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | Test senaryoları | ✅ | Bölüm 9 |
 | Tanıtım videosu (YouTube) | Hazırlanıyor | Postman "Video senaryosu" klasörü |
 | Ek puan: raporların grafikle gösterimi | ✅ | Yönetici raporlar sayfası |
-| Ek puan: e-posta bildirimi, çoklu otel | — | Kapsam dışı bırakıldı |
+| Ek puan: rezervasyon onayında e-posta bildirimi | ✅ | `backend/app/utils/eposta.py`, bölüm 7 |
+| Ek puan: çoklu otel | — | Kapsam dışı bırakıldı |
 
 ---
 
