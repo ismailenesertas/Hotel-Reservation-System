@@ -1,10 +1,12 @@
 """
-E-posta bildirimi (şartname ek puanı: rezervasyon onayında misafire e-posta).
+Misafire e-posta bildirimleri (şartname ek puanı: rezervasyon onayında e-posta).
+
+Bildirim gönderilen olaylar: rezervasyon alındı, onaylandı, iptal edildi, check-in, check-out.
 
 - Ayarlar backend/.env'deki SMTP_* değişkenlerinden okunur; SMTP_HOST boşsa bildirim
   kapalıdır ve uygulama eskisi gibi çalışır. Ek paket gerekmez (smtplib standarttır).
 - Gönderim ayrı bir iş parçacığında (thread) yapılır: yavaş veya kapalı bir e-posta
-  sunucusu resepsiyonu bekletmez, onayı da bozmaz; hata yalnızca loga yazılır.
+  sunucusu isteği bekletmez, işlemi de bozmaz; hata yalnızca loga yazılır.
 - Çağıran taraf bu modülü COMMIT'ten SONRA kullanır: geri alınan bir işlem için
   misafire e-posta gitmez.
 """
@@ -31,7 +33,8 @@ def _gonder(ayar, alici, konu, metin, log, referans):
         mesaj["To"] = alici
         mesaj.set_content(metin)
 
-        with smtplib.SMTP(ayar["SMTP_HOST"], ayar["SMTP_PORT"], timeout=ZAMAN_ASIMI) as sunucu:
+        with smtplib.SMTP(ayar["SMTP_HOST"], ayar["SMTP_PORT"], timeout=ZAMAN_ASIMI,
+                          local_hostname="localhost") as sunucu:
             if ayar["SMTP_TLS"]:
                 sunucu.starttls(context=ssl.create_default_context())
             if ayar["SMTP_KULLANICI"]:
@@ -55,17 +58,58 @@ def gonder(alici, konu, metin, referans):
     return GONDERILIYOR
 
 
-def rezervasyon_onayi_gonder(b):
+def _para(deger):
+    """1234.5 -> '1.234,50 TL'"""
+    return f"{deger:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".") + " TL"
+
+
+def _rezervasyon_gonder(b, baslik, giris, kapanis, ek_satirlar=()):
     """b: rezervasyon_repository.bildirim_bilgisi() sonucu."""
-    tutar = f"{b['tutar']:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")   # 1.234,50
-    metin = (
-        f"Sayın {b['ad']} {b['soyad']},\n\n"
-        f"{b['id']} numaralı rezervasyonunuz onaylandı.\n\n"
-        f"Oda          : {b['oda_no']} ({b['tip_adi']})\n"
-        f"Giriş        : {b['giris_tarihi']:%d.%m.%Y}\n"
-        f"Çıkış        : {b['cikis_tarihi']:%d.%m.%Y}\n"
-        f"Kişi sayısı  : {b['kisi_sayisi']}\n"
-        f"Oda tutarı   : {tutar} TL (ek hizmetler hariç)\n\n"
-        "Sizi ağırlamaktan mutluluk duyacağız.\n"
-    )
-    return gonder(b["eposta"], f"Rezervasyonunuz onaylandı (#{b['id']})", metin, f"rezervasyon {b['id']}")
+    satirlar = [
+        ("Oda", f"{b['oda_no']} ({b['tip_adi']})"),
+        ("Giriş", f"{b['giris_tarihi']:%d.%m.%Y}"),
+        ("Çıkış", f"{b['cikis_tarihi']:%d.%m.%Y}"),
+        ("Kişi sayısı", b["kisi_sayisi"]),
+        *ek_satirlar,
+    ]
+    metin = "\n".join([
+        f"Sayın {b['ad']} {b['soyad']},", "", giris, "",
+        *(f"{ad:<13}: {deger}" for ad, deger in satirlar), "", kapanis, "",
+    ])
+    return gonder(b["eposta"], f"{baslik} (#{b['id']})", metin, f"rezervasyon {b['id']}")
+
+
+def rezervasyon_alindi(b):
+    return _rezervasyon_gonder(
+        b, "Rezervasyonunuz alındı", f"{b['id']} numaralı rezervasyonunuz alındı ve onay bekliyor.",
+        "Rezervasyonunuz onaylandığında size ayrıca bilgi vereceğiz.",
+        [("Oda tutarı", f"{_para(b['tutar'])} (tahmini, ek hizmetler hariç)")])
+
+
+def rezervasyon_onaylandi(b):
+    return _rezervasyon_gonder(
+        b, "Rezervasyonunuz onaylandı", f"{b['id']} numaralı rezervasyonunuz onaylandı.",
+        "Sizi ağırlamaktan mutluluk duyacağız.",
+        [("Oda tutarı", f"{_para(b['tutar'])} (ek hizmetler hariç)")])
+
+
+def rezervasyon_iptal_edildi(b):
+    return _rezervasyon_gonder(
+        b, "Rezervasyonunuz iptal edildi", f"{b['id']} numaralı rezervasyonunuz iptal edildi.",
+        "Bu işlemi siz yapmadıysanız lütfen otelimizle iletişime geçin.")
+
+
+def check_in_yapildi(b):
+    return _rezervasyon_gonder(
+        b, "Otelimize hoş geldiniz", "Giriş (check-in) işleminiz tamamlandı.", "İyi konaklamalar dileriz.")
+
+
+def check_out_yapildi(b, tutar, alinan, odeme_turu):
+    """tutar: sp_konaklama_tutari dökümü; alinan: sp_checkout'un kaydettiği ödeme."""
+    return _rezervasyon_gonder(
+        b, "Konaklama hesap özetiniz", "Çıkış (check-out) işleminiz tamamlandı. Hesap özetiniz:",
+        "Bizi tercih ettiğiniz için teşekkür ederiz.",
+        [("Oda tutarı", _para(tutar["oda_tutari"])),
+         ("Ek hizmetler", _para(tutar["hizmet_tutari"])),
+         ("Toplam", _para(tutar["toplam"])),
+         ("Alınan ödeme", f"{_para(alinan)} ({odeme_turu})")])

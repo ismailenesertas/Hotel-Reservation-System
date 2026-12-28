@@ -94,3 +94,36 @@ def test_ayar_yoksa_bildirim_kapali(client, otel, rezervasyon):
 def test_ornek_adrese_gercek_sunucudan_gonderilmez(app, client, otel, monkeypatch, rezervasyon):
     monkeypatch.setitem(app.config, "SMTP_HOST", "smtp.gecersiz.invalid")
     assert _onayla(client, otel, rezervasyon).get_json()["eposta_bildirimi"] == "ornek_adres"
+
+
+def test_rezervasyon_ve_iptal_bildirimi(client, otel, smtp):
+    r = client.post("/api/rezervasyonlar", headers=otel.ayse_baslik, json={
+        "oda_id": otel.oda101, "giris_tarihi": "2031-05-10", "cikis_tarihi": "2031-05-12", "kisi_sayisi": 2})
+    assert r.status_code == 201 and r.get_json()["eposta_bildirimi"] == "gonderiliyor"
+    mesaj = smtp.gelen.get(timeout=10)
+    assert "alındı" in mesaj["Subject"] and "2.000,00 TL" in mesaj.get_content()
+
+    r = client.post(f"/api/rezervasyonlar/{r.get_json()['rezervasyon']['id']}/iptal", headers=otel.ayse_baslik)
+    assert r.status_code == 200 and r.get_json()["eposta_bildirimi"] == "gonderiliyor"
+    assert "iptal edildi" in smtp.gelen.get(timeout=10)["Subject"]
+
+
+def test_check_in_ve_check_out_bildirimi(client, cur, otel, smtp):
+    cur.execute(
+        """INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi)
+           VALUES (%s, %s, CURRENT_DATE, CURRENT_DATE + 2, 1) RETURNING id""", (otel.ayse, otel.oda101))
+    r = client.post(f"{API}/{cur.fetchone()['id']}/check-in", headers=otel.resepsiyon_baslik)
+    assert r.status_code == 201 and r.get_json()["eposta_bildirimi"] == "gonderiliyor"
+    assert "hoş geldiniz" in smtp.gelen.get(timeout=10)["Subject"]
+
+    adres = f"/api/resepsiyon/konaklamalar/{r.get_json()['konaklama']['id']}/check-out"
+    r = client.post(adres, headers=otel.resepsiyon_baslik, json={"odeme_turu": "cek"})   # ROLLBACK
+    assert r.status_code == 400
+    with pytest.raises(queue.Empty):
+        smtp.gelen.get(timeout=0.5)
+
+    r = client.post(adres, headers=otel.resepsiyon_baslik, json={"odeme_turu": "kart"})
+    assert r.status_code == 200 and r.get_json()["eposta_bildirimi"] == "gonderiliyor"
+    mesaj = smtp.gelen.get(timeout=10)
+    assert "hesap özetiniz" in mesaj["Subject"]
+    assert "Alınan ödeme" in mesaj.get_content() and "(kart)" in mesaj.get_content()

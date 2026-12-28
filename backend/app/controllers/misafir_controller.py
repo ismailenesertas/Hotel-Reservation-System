@@ -21,14 +21,15 @@ misafir_bp = Blueprint("misafir", __name__, url_prefix="/api")
 def rezervasyon_olustur():
     veri = d.json_govdesi()
     d.zorunlu_alanlar(veri, ["oda_id", "giris_tarihi", "cikis_tarihi", "kisi_sayisi"])
-    rezervasyon, tutar = rezervasyon_service.olustur(
+    rezervasyon, tutar, bildirim = rezervasyon_service.olustur(
         aktif_kullanici(),
         oda_id=d.tamsayi(veri, "oda_id", en_az=1),
         giris_tarihi=d.tarih(veri, "giris_tarihi"),
         cikis_tarihi=d.tarih(veri, "cikis_tarihi"),
         kisi_sayisi=d.tamsayi(veri, "kisi_sayisi", en_az=1),
     )
-    return jsonify({"rezervasyon": rezervasyon.sozluk(), "tahmini_tutar": tutar}), 201
+    return jsonify({"rezervasyon": rezervasyon.sozluk(), "tahmini_tutar": tutar,
+                    "eposta_bildirimi": bildirim}), 201
 
 
 @misafir_bp.get("/rezervasyonlar/benim")
@@ -40,8 +41,8 @@ def rezervasyonlarim():
 @misafir_bp.post("/rezervasyonlar/<int:rezervasyon_id>/iptal")
 @rol_gerekli("misafir")
 def rezervasyon_iptal(rezervasyon_id):
-    rezervasyon = rezervasyon_service.iptal_et(aktif_kullanici(), rezervasyon_id)
-    return jsonify({"rezervasyon": rezervasyon.sozluk()}), 200
+    rezervasyon, bildirim = rezervasyon_service.iptal_et(aktif_kullanici(), rezervasyon_id)
+    return jsonify({"rezervasyon": rezervasyon.sozluk(), "eposta_bildirimi": bildirim}), 200
 
 
 @misafir_bp.get("/konaklamalar/benim")

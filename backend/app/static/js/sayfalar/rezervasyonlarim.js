@@ -15,8 +15,8 @@
   async function iptalEt(r) {
     if (!window.confirm(`#${r.id} numaralı rezervasyon (Oda ${r.oda_no}, ${Otel.tarih(r.giris_tarihi)}) iptal edilsin mi?`)) return;
     try {
-      await Otel.api(`/api/rezervasyonlar/${r.id}/iptal`, { yontem: 'POST' });
-      Otel.mesaj('success', `#${r.id} numaralı rezervasyon iptal edildi.`);
+      const yanit = await Otel.api(`/api/rezervasyonlar/${r.id}/iptal`, { yontem: 'POST' });
+      Otel.mesaj('success', `#${r.id} numaralı rezervasyon iptal edildi.` + (Otel.epostaNotu(yanit) && ' Size e-posta gönderiliyor.'));
       yukle();
     } catch (hata) {
       Otel.hataGoster(hata);

@@ -111,7 +111,8 @@
       });
       Otel.mesaj('success',
         `Rezervasyonunuz alındı (#${yanit.rezervasyon.id}). Tahmini tutar ${Otel.para(yanit.tahmini_tutar)}. ` +
-        'Durumu "Rezervasyonlarım" sayfasından izleyebilirsiniz.');
+        'Durumu "Rezervasyonlarım" sayfasından izleyebilirsiniz.' +
+        (Otel.epostaNotu(yanit) && ' Size e-posta gönderiliyor.'));
       ara(sonArama);   // oda artık listede görünmez
     } catch (hata) {
       Otel.hataGoster(hata);   // ör. 409: "Rezervasyon çakışması: ..."

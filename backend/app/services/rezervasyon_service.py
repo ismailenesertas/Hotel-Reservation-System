@@ -9,6 +9,7 @@ from datetime import date
 
 from app.errors import ApiHatasi
 from app.repositories import rezervasyon_repository as repo
+from app.utils import eposta
 from app.utils.db import transaction
 
 IPTAL_EDILEBILIR = ("beklemede", "onayli")
@@ -25,7 +26,8 @@ def olustur(kullanici, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi):
     with transaction(kullanici_id=kullanici["id"]) as cur:
         rezervasyon = repo.ekle(cur, kullanici["misafir_id"], oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi)
         tutar = repo.tahmini_tutar(cur, rezervasyon.id)
-    return rezervasyon, tutar
+        bilgi = repo.bildirim_bilgisi(cur, rezervasyon.id)
+    return rezervasyon, tutar, eposta.rezervasyon_alindi(bilgi)   # COMMIT'ten sonra
 
 
 def misafirin_rezervasyonlari(misafir_id):
@@ -46,4 +48,6 @@ def iptal_et(kullanici, rezervasyon_id):
             raise ApiHatasi("Check-in yapılmış rezervasyon iptal edilemez", durum=409, kod="gecersiz_durum")
         if rezervasyon.giris_tarihi < date.today():
             raise ApiHatasi("Giriş tarihi geçmiş rezervasyon iptal edilemez", durum=409, kod="gecersiz_durum")
-        return repo.durum_guncelle(cur, rezervasyon_id, "iptal")
+        rezervasyon = repo.durum_guncelle(cur, rezervasyon_id, "iptal")
+        bilgi = repo.bildirim_bilgisi(cur, rezervasyon_id)
+    return rezervasyon, eposta.rezervasyon_iptal_edildi(bilgi)

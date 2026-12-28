@@ -20,8 +20,7 @@
   async function islem(adres, basariMesaji) {
     try {
       const yanit = await Otel.api(adres, { yontem: 'POST' });
-      const bildirim = yanit && yanit.eposta_bildirimi === 'gonderiliyor' ? ' Misafire e-posta gönderiliyor.' : '';
-      Otel.mesaj('success', basariMesaji + bildirim);
+      Otel.mesaj('success', basariMesaji + Otel.epostaNotu(yanit));
       yukle();
     } catch (hata) {
       Otel.hataGoster(hata);   // ör. 409: "Oda 102 şu anda 'dolu' durumunda..."

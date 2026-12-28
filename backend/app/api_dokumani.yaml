@@ -148,7 +148,7 @@ paths:
     post:
       tags: [Misafir]
       summary: Rezervasyon oluştur (çakışma → trigger 005, kapasite → trigger 006)
-      description: Misafir kimliği token'dan alınır. Yeni rezervasyon `beklemede` durumundadır.
+      description: Misafir kimliği token'dan alınır. Yeni rezervasyon `beklemede` durumundadır. Misafire e-posta gönderilir.
       security: [{bearerAuth: []}]
       requestBody:
         required: true
@@ -200,7 +200,7 @@ paths:
     post:
       tags: [Misafir]
       summary: Rezervasyonumu iptal et
-      description: Yalnızca kendi, check-in yapılmamış, giriş tarihi geçmemiş rezervasyon. Başkasının rezervasyonu için 404.
+      description: Yalnızca kendi, check-in yapılmamış, giriş tarihi geçmemiş rezervasyon. Başkasının rezervasyonu için 404. Misafire e-posta gönderilir.
       security: [{bearerAuth: []}]
       parameters: [{$ref: "#/components/parameters/RezervasyonId"}]
       responses:
@@ -370,7 +370,7 @@ paths:
     post:
       tags: [Resepsiyon]
       summary: Check-in (Konaklama kaydı; trigger 007 odayı 'dolu' yapar)
-      description: İşlemi yapan personel token'dan alınır. Oda 'dolu' veya 'bakimda' ise 409.
+      description: İşlemi yapan personel token'dan alınır. Oda 'dolu' veya 'bakimda' ise 409. Misafire e-posta gönderilir.
       security: [{bearerAuth: []}]
       parameters: [{$ref: "#/components/parameters/RezervasyonId"}]
       responses:
@@ -456,7 +456,7 @@ paths:
       summary: Check-out (sp_checkout — TEK TRANSACTION, hata olursa ROLLBACK)
       description: |
         Konaklama kapatılır, kalan tutar ödeme olarak kaydedilir, oda 'temizlikte' olur, rezervasyon 'tamamlandi' olur.
-        Herhangi bir adım başarısız olursa hiçbiri kalıcı olmaz.
+        Herhangi bir adım başarısız olursa hiçbiri kalıcı olmaz. Başarılı olursa misafire hesap özeti e-postayla gönderilir.
         **ROLLBACK denemesi:** `odeme_turu` olarak `"cek"` gönderin → 400; konaklama açık ve oda 'dolu' kalır.
       security: [{bearerAuth: []}]
       parameters: [{$ref: "#/components/parameters/KonaklamaId"}]

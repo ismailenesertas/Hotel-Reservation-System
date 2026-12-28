@@ -79,7 +79,8 @@ def onayla(rezervasyon_id):
 @resepsiyon_bp.post("/rezervasyonlar/<int:rezervasyon_id>/check-in")
 @rol_gerekli(*PERSONEL)
 def check_in(rezervasyon_id):
-    return jsonify({"konaklama": servis.check_in(aktif_kullanici(), rezervasyon_id).sozluk()}), 201
+    konaklama, bildirim = servis.check_in(aktif_kullanici(), rezervasyon_id)
+    return jsonify({"konaklama": konaklama.sozluk(), "eposta_bildirimi": bildirim}), 201
 
 
 @resepsiyon_bp.get("/ek-hizmetler")

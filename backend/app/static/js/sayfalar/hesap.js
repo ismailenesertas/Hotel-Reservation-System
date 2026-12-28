@@ -107,7 +107,7 @@
         const yanit = await Otel.api(`/api/resepsiyon/konaklamalar/${konaklamaId}/check-out`,
           { yontem: 'POST', govde: { odeme_turu: tur } });
         Otel.mesaj('success', `Check-out tamamlandı. Tahsil edilen: ${Otel.para(yanit.alinan_odeme)}. ` +
-          'Oda temizlik bekliyor.');
+          'Oda temizlik bekliyor.' + Otel.epostaNotu(yanit));
         yukle();
       } catch (hata) {
         Otel.hataGoster(hata);   // hata olursa sp_checkout'un hiçbir adımı kaydedilmemiştir

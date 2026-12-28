@@ -71,7 +71,7 @@ def onayla(kullanici, rezervasyon_id):
             raise _durum_hatasi(f"Yalnızca 'beklemede' durumundaki rezervasyon onaylanabilir (şu an: '{rezervasyon.durum}')")
         rezervasyon = rezervasyon_repository.durum_guncelle(cur, rezervasyon_id, "onayli")
         bilgi = rezervasyon_repository.bildirim_bilgisi(cur, rezervasyon_id)
-    return rezervasyon, eposta.rezervasyon_onayi_gonder(bilgi)
+    return rezervasyon, eposta.rezervasyon_onaylandi(bilgi)
 
 
 def check_in(kullanici, rezervasyon_id):
@@ -103,7 +103,8 @@ def check_in(kullanici, rezervasyon_id):
         if rezervasyon.durum == "beklemede":
             rezervasyon_repository.durum_guncelle(cur, rezervasyon_id, "onayli")
         konaklama = konaklama_repository.ekle(cur, rezervasyon_id, personel_id)
-    return konaklama
+        bilgi = rezervasyon_repository.bildirim_bilgisi(cur, rezervasyon_id)
+    return konaklama, eposta.check_in_yapildi(bilgi)
 
 
 def hizmet_ekle(kullanici, konaklama_id, hizmet_id, adet):
@@ -138,7 +139,10 @@ def check_out(kullanici, konaklama_id, odeme_turu):
     with transaction(kullanici_id=kullanici["id"]) as cur:
         alinan = konaklama_repository.check_out(cur, konaklama_id, odeme_turu)
         tutar = konaklama_repository.tutar(cur, konaklama_id)
-    return {"konaklama_id": konaklama_id, "alinan_odeme": alinan, "tutar": tutar}
+        rezervasyon_id = konaklama_repository.ozet(cur, konaklama_id)["rezervasyon_id"]
+        bilgi = rezervasyon_repository.bildirim_bilgisi(cur, rezervasyon_id)
+    bildirim = eposta.check_out_yapildi(bilgi, tutar, alinan, odeme_turu)
+    return {"konaklama_id": konaklama_id, "alinan_odeme": alinan, "tutar": tutar, "eposta_bildirimi": bildirim}
 
 
 def temizlik_kaydet(kullanici, oda_id, personel_id, durum):

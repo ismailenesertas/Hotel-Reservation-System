@@ -236,6 +236,10 @@
     return donus && donus.startsWith('/') && !donus.startsWith('//') ? donus : varsayilan;
   };
 
+  /** Yanıta göre başarı mesajına eklenecek e-posta notu (bildirim kapalıysa boş). */
+  Otel.epostaNotu = (yanit) =>
+    (yanit && yanit.eposta_bildirimi === 'gonderiliyor' ? ' Misafire e-posta gönderiliyor.' : '');
+
   /** Rolün ana sayfası. */
   Otel.rolAnaSayfasi = (rol) => ({ misafir: '/', resepsiyon: '/resepsiyon', yonetici: '/yonetici' }[rol] || '/');
 })();
