@@ -389,7 +389,7 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | Misafir, resepsiyon, yönetici ekranları | ✅ 11 sayfa | Bölüm 8 |
 | Postman / Swagger koleksiyonu | ✅ ikisi de | `swagger/Otel_API_swagger.json`, `/apidocs/`, `postman/` |
 | Test senaryoları | ✅ | Bölüm 9 |
-| Tanıtım videosu (YouTube) | Hazırlanıyor | Postman "Video senaryosu" klasörü |
+| Tanıtım videosu (YouTube) | ✅ Çekildi | YouTube |
 | Ek puan: raporların grafikle gösterimi | ✅ | Yönetici raporlar sayfası |
 | Ek puan: rezervasyon onayında e-posta bildirimi | ✅ | `backend/app/utils/eposta.py`, bölüm 7 |
 | Ek puan: çoklu otel | — | Kapsam dışı bırakıldı |
