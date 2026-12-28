@@ -2,6 +2,8 @@
 
 Bu proje, bir otel işletmesinin rezervasyon, konaklama, ödeme ve personel süreçlerini uçtan uca yönetmek amacıyla geliştirilmiş kapsamlı bir otomasyon sistemidir. İlişkisel veritabanı mimarisi (3NF), katmanlı backend yapısı ve RESTful API prensipleri kullanılarak tasarlanmıştır.
 
+🎬 **Tanıtım videosu:** https://youtu.be/PwtaeQqsP7o
+
 ## 🚀 Kullanılan Teknolojiler
 
 - **Backend:** Flask / Python

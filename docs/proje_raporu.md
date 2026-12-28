@@ -5,6 +5,7 @@
 | **Ders** | Veritabanı Yönetim Sistemleri |
 | **Öğrenci** | İsmail Enes Ertaş — Karadeniz Teknik Üniversitesi, Yazılım Mühendisliği |
 | **Depo** | https://github.com/ismailenesertas/Hotel-Reservation-System |
+| **Tanıtım videosu** | https://youtu.be/PwtaeQqsP7o |
 | **Teknolojiler** | PostgreSQL 15 (Docker), Python 3.10, Flask 3.1, Flask-JWT-Extended, Jinja2, Bootstrap 5.3, Chart.js 4.6 |
 | **Rapor tarihi** | Kasım 2026 |
 
@@ -389,7 +390,7 @@ Testler asıl veritabanına dokunmaz: pytest ve uçtan uca testler ayrı bir `ot
 | Misafir, resepsiyon, yönetici ekranları | ✅ 11 sayfa | Bölüm 8 |
 | Postman / Swagger koleksiyonu | ✅ ikisi de | `swagger/Otel_API_swagger.json`, `/apidocs/`, `postman/` |
 | Test senaryoları | ✅ | Bölüm 9 |
-| Tanıtım videosu (YouTube) | ✅ Çekildi | YouTube |
+| Tanıtım videosu (YouTube) | ✅ Çekildi | https://youtu.be/PwtaeQqsP7o |
 | Ek puan: raporların grafikle gösterimi | ✅ | Yönetici raporlar sayfası |
 | Ek puan: rezervasyon onayında e-posta bildirimi | ✅ | `backend/app/utils/eposta.py`, bölüm 7 |
 | Ek puan: çoklu otel | — | Kapsam dışı bırakıldı |
