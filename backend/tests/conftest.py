@@ -22,6 +22,7 @@ TEST_DB = os.getenv("TEST_DB_NAME", "otel_db_test")
 def app():
     # load_dotenv mevcut ortam değişkenlerini ezmez: DB_NAME test veritabanı olarak kalır.
     os.environ["DB_NAME"] = TEST_DB
+    os.environ["SMTP_HOST"] = ""   # testler .env'deki gerçek e-posta hesabını asla kullanmaz
     from app import create_app
 
     app = create_app()

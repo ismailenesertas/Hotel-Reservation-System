@@ -46,6 +46,22 @@ def tahmini_tutar(cur, rezervasyon_id):
     return cur.fetchone()["tutar"]
 
 
+def bildirim_bilgisi(cur, rezervasyon_id):
+    """Onay e-postasında yer alan bilgiler (misafir, oda, tarihler, sezon fiyatlı tutar)."""
+    cur.execute(
+        """SELECT r.id, m.ad, m.soyad, m.eposta, o.oda_no, ot.tip_adi,
+                  r.giris_tarihi, r.cikis_tarihi, r.kisi_sayisi,
+                  fn_oda_tutari(o.oda_tipi_id, r.giris_tarihi, r.cikis_tarihi) AS tutar
+             FROM Rezervasyon r
+             JOIN Misafir m  ON m.id = r.misafir_id
+             JOIN Oda o      ON o.id = r.oda_id
+             JOIN OdaTipi ot ON ot.id = o.oda_tipi_id
+            WHERE r.id = %s""",
+        (rezervasyon_id,),
+    )
+    return cur.fetchone()
+
+
 def bugunun_hareketleri(cur, hareket=None):
     """Şartname View 1: vw_bugun_giris_cikis (bugün giriş / çıkış yapacak misafirler)."""
     cur.execute(

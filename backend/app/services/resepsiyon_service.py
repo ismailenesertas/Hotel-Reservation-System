@@ -9,6 +9,7 @@ from datetime import date
 from app.errors import ApiHatasi
 from app.repositories import ek_hizmet_repository, konaklama_repository, oda_repository
 from app.repositories import rezervasyon_repository, temizlik_repository
+from app.utils import eposta
 from app.utils.db import transaction
 
 TEMIZLIK_DURUMLARI = ("temizlendi", "kontrol_bekliyor", "bakimda")
@@ -61,13 +62,16 @@ def kat_gorevlileri():
 # --------------------------------------------------------------------- işlemler
 
 def onayla(kullanici, rezervasyon_id):
+    """Rezervasyonu onaylar; COMMIT'ten sonra misafire e-posta bildirimi gönderir."""
     with transaction(kullanici_id=kullanici["id"]) as cur:
         rezervasyon = rezervasyon_repository.kilitle(cur, rezervasyon_id)
         if rezervasyon is None:
             raise _rezervasyon_yok()
         if rezervasyon.durum != "beklemede":
             raise _durum_hatasi(f"Yalnızca 'beklemede' durumundaki rezervasyon onaylanabilir (şu an: '{rezervasyon.durum}')")
-        return rezervasyon_repository.durum_guncelle(cur, rezervasyon_id, "onayli")
+        rezervasyon = rezervasyon_repository.durum_guncelle(cur, rezervasyon_id, "onayli")
+        bilgi = rezervasyon_repository.bildirim_bilgisi(cur, rezervasyon_id)
+    return rezervasyon, eposta.rezervasyon_onayi_gonder(bilgi)
 
 
 def check_in(kullanici, rezervasyon_id):

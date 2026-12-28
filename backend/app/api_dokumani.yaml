@@ -354,7 +354,11 @@ paths:
   /api/resepsiyon/rezervasyonlar/{rezervasyon_id}/onayla:
     post:
       tags: [Resepsiyon]
-      summary: Rezervasyonu onayla (beklemede → onayli)
+      summary: Rezervasyonu onayla (beklemede → onayli) ve misafire e-posta gönder
+      description: >-
+        E-posta, onay COMMIT edildikten sonra arka planda gönderilir; gönderim hatası onayı etkilemez.
+        Yanıttaki eposta_bildirimi alanı: gonderiliyor, kapali (SMTP ayarı yok) veya
+        ornek_adres (example.com adresine gerçek sunucudan gönderilmez).
       security: [{bearerAuth: []}]
       parameters: [{$ref: "#/components/parameters/RezervasyonId"}]
       responses:

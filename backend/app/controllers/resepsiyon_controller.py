@@ -4,7 +4,7 @@ Resepsiyon uç noktaları (rol: resepsiyon, yonetici).
 GET  /api/resepsiyon/bugun[?hareket=giris|cikis]       : vw_bugun_giris_cikis (View 1)
 GET  /api/resepsiyon/odalar                            : vw_oda_durumu (View 2)
 GET  /api/resepsiyon/rezervasyonlar[?durum=..]         : yaklaşan rezervasyonlar
-POST /api/resepsiyon/rezervasyonlar/<id>/onayla        : beklemede -> onayli
+POST /api/resepsiyon/rezervasyonlar/<id>/onayla        : beklemede -> onayli (+ e-posta bildirimi)
 POST /api/resepsiyon/rezervasyonlar/<id>/check-in      : konaklama başlat (trigger 007: oda dolu)
 GET  /api/resepsiyon/ek-hizmetler                      : hizmet listesi
 GET  /api/resepsiyon/konaklamalar                      : otelde kalanlar (açık konaklamalar)
@@ -72,7 +72,8 @@ def rezervasyonlar():
 @resepsiyon_bp.post("/rezervasyonlar/<int:rezervasyon_id>/onayla")
 @rol_gerekli(*PERSONEL)
 def onayla(rezervasyon_id):
-    return jsonify({"rezervasyon": servis.onayla(aktif_kullanici(), rezervasyon_id).sozluk()}), 200
+    rezervasyon, bildirim = servis.onayla(aktif_kullanici(), rezervasyon_id)
+    return jsonify({"rezervasyon": rezervasyon.sozluk(), "eposta_bildirimi": bildirim}), 200
 
 
 @resepsiyon_bp.post("/rezervasyonlar/<int:rezervasyon_id>/check-in")

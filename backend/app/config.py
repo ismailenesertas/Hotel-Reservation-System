@@ -40,4 +40,11 @@ def load_config():
         "DB_PASS": os.getenv("DB_PASS"),
         # Bağlantı havuzundaki en fazla bağlantı sayısı
         "DB_POOL_MAX": int(os.getenv("DB_POOL_MAX", "10")),
+        # E-posta bildirimi (isteğe bağlı): SMTP_HOST boşsa kapalıdır
+        "SMTP_HOST": os.getenv("SMTP_HOST", "").strip(),
+        "SMTP_PORT": int(os.getenv("SMTP_PORT") or "587"),
+        "SMTP_TLS": os.getenv("SMTP_TLS", "1") != "0",
+        "SMTP_KULLANICI": os.getenv("SMTP_KULLANICI", ""),
+        "SMTP_SIFRE": os.getenv("SMTP_SIFRE", ""),
+        "SMTP_GONDEREN": os.getenv("SMTP_GONDEREN") or os.getenv("SMTP_KULLANICI") or "otel@localhost",
     }
